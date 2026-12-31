@@ -1,0 +1,5403 @@
+if not game:IsLoaded() then game.Loaded:Wait() end
+task.wait(1)
+
+local devirt_locals_1 = {}
+local function trim_nils(...)
+    return table.unpack({ ... })
+end
+
+local v91 = cloneref
+local v92 = v91 or function(a3)
+    return a3
+end
+devirt_locals_1.v93 = v92
+
+local v94 = newcclosure
+devirt_locals_1.v95 = v94
+local v96 = v94 or function(a4)
+    return a4
+end
+devirt_locals_1.v97 = v96
+
+local v98 = setreadonly
+local v99 = v98 or function(a5, a6)
+    if a6 then
+        if make_readonly then
+            make_readonly(a5)
+        end
+    elseif make_writeable then
+        make_writeable(a5)
+    end
+end
+local v101 = v99
+
+devirt_locals_1.v102 = game
+local v103 = devirt_locals_1.v102:GetService("Players")
+devirt_locals_1.v104 = game
+local v105 = devirt_locals_1.v104:GetService("ReplicatedStorage")
+devirt_locals_1.v106 = game
+devirt_locals_1.v107 = "RunService"
+local v108 = devirt_locals_1.v106:GetService(devirt_locals_1.v107)
+devirt_locals_1.v109 = game
+local v112 = devirt_locals_1.v109:GetService("UserInputService")
+devirt_locals_1.v113 = game
+devirt_locals_1.v116 = devirt_locals_1.v113:GetService("StarterGui")
+
+devirt_locals_1.v117 = function(a7, a8)
+    pcall(function()
+        devirt_locals_1.v116:SetCore("SendNotification", {
+            Title = "cmd",
+            Text = tostring(a7),
+            Duration = a8 or 2.5,
+        })
+    end)
+end
+
+local v127 = v103.LocalPlayer
+local v128 = devirt_locals_1.v117
+
+local ALLOWED_ACCOUNTS = {
+    nikolozgg03 = true,
+    teslibiwi2013 = true,
+    cyborgflamingo = true,
+    erenhere_123 = true,
+    dv_eren03 = true,
+    black_jamal0234 = true,
+    pink_jamal0234 = true,
+    ydklivvy = true,
+    coolman321321 = true,
+    bebebe10521 = true,
+    retiresdz = true,
+    kevinas1110 = true,
+    itznot_broken = true,
+    lcupop = true,
+}
+if not ALLOWED_ACCOUNTS[v127.Name:lower()] then
+    return
+end
+
+local function v129()
+    local ok, gui = pcall(function()
+        if gethui then
+            return gethui()
+        end
+        return devirt_locals_1.v93(game:GetService("CoreGui"))
+    end)
+    if ok and gui then
+        return gui
+    end
+    return v127:WaitForChild("PlayerGui")
+end
+
+local v141 = v127
+local v142 = nil
+local v143 = true
+local v144 = "idle"
+local v145 = nil
+devirt_locals_1.v146 = false
+local v147 = {}
+local v148 = false
+local v149 = false
+local v150 = {
+    active = false,
+    target = nil,
+    distance = 30,
+    count = 4,
+    hop = 0.12,
+    rest = 0.5,
+    last = 0,
+}
+
+devirt_locals_1.v151 = Vector3.new(357.8, 3.4, 172.1)
+devirt_locals_1.v152 = Vector3.new(220.3, 104, 285.9)
+devirt_locals_1.v153 = Vector3.new(120.3, 44.3, 310.3)
+devirt_locals_1.v154 = Vector3.new(15.9, 42.6, -69.7)
+devirt_locals_1.v155 = Vector3.new(184.1, 84.5, 58.7)
+devirt_locals_1.v156 = Vector3.new(417.1, 50.2, 52.1)
+devirt_locals_1.v157 = Vector3.new(541, 18.8, 217)
+devirt_locals_1.v158 = Vector3.new(279.6, 12.2, 446.9)
+devirt_locals_1.v159 = Vector3.new(51.6, 120, 650.7)
+devirt_locals_1.v160 = Vector3.new
+
+local v161 = {}
+local v162 = {
+    devirt_locals_1.v151,
+    devirt_locals_1.v152,
+    devirt_locals_1.v153,
+    devirt_locals_1.v154,
+    devirt_locals_1.v155,
+    devirt_locals_1.v156,
+    devirt_locals_1.v157,
+    devirt_locals_1.v158,
+    devirt_locals_1.v159,
+    devirt_locals_1.v160(-124.5, 191, 322.1),
+}
+
+local v163 = { range = 8, yrange = 4, near = 2, angle = 0, phase = 0 }
+
+devirt_locals_1.v164 = function(a9)
+    if not a9 or a9 == "" then
+        return nil
+    end
+    local query = tostring(a9):lower()
+    for _, plr in ipairs(v103:GetPlayers()) do
+        local dName = typeof(plr.DisplayName) == "string" and plr.DisplayName:lower() or ""
+        local uName = typeof(plr.Name) == "string" and plr.Name:lower() or ""
+        if dName:find(query, 1, true) or uName:find(query, 1, true) then
+            return plr
+        end
+    end
+    return nil
+end
+
+local v182 = { retry = 2, range = 10 }
+local v183 = false
+local v184 = 1
+local v185 = 2
+local v186 = 100
+local v187 = false
+local v188 = true
+local v189 = true
+local v190 = 0.2
+local v191 = true
+local v192 = nil
+local v193 = nil
+local ctCmdsGui = nil
+local ctSilentGui = nil
+local ctCmdsCamConn = nil
+local v194 = true
+local v195 = { "CandyCane" }
+local v196 = 1
+local v197 = {}
+local v198 = false
+local v199 = 0.3
+
+devirt_locals_1.v200 = function()
+    local function isImmuneArgs(args)
+        for _, immunePlr in pairs(v197) do
+            local char = immunePlr and immunePlr.Character
+            if char then
+                for _, arg in pairs(args) do
+                    if arg == immunePlr or arg == char or (type(arg) == "table" and rawget(arg, "Instance") == char) then
+                        return true
+                    end
+                end
+            end
+        end
+        return false
+    end
+
+    -- Path A: namecall hook (Delta and similar)
+    if getrawmetatable and getnamecallmethod then
+        local mt = getrawmetatable(game)
+        if mt then
+            v101(mt, false)
+            local oldNamecall = mt.__namecall
+            mt.__namecall = devirt_locals_1.v97(function(self, ...)
+                local method = getnamecallmethod()
+                if (method == "FireServer" or method == "InvokeServer") and isImmuneArgs({ ... }) then
+                    return nil
+                end
+                return oldNamecall(self, trim_nils(...))
+            end)
+            v101(mt, true)
+            return
+        end
+    end
+
+    -- Path B: hookfunction (JJSploit and similar)
+    if hookfunction then
+        local re = Instance.new("RemoteEvent")
+        local rf = Instance.new("RemoteFunction")
+        local oldFire
+        oldFire = hookfunction(re.FireServer, devirt_locals_1.v97(function(self, ...)
+            if isImmuneArgs({ ... }) then
+                return nil
+            end
+            return oldFire(self, ...)
+        end))
+        local oldInvoke
+        oldInvoke = hookfunction(rf.InvokeServer, devirt_locals_1.v97(function(self, ...)
+            if isImmuneArgs({ ... }) then
+                return nil
+            end
+            return oldInvoke(self, ...)
+        end))
+    end
+end
+
+local v229 = true
+local v230 = false
+devirt_locals_1.v231 = function(a11)
+    table.insert(v161, a11)
+    return a11
+end
+local v232 = 60
+pcall(devirt_locals_1.v200)
+
+local v233 = false
+devirt_locals_1.v234 = false
+devirt_locals_1.v235 = 7
+
+devirt_locals_1.v236 = function()
+    v143 = false
+    for _, conn in ipairs(v161) do
+        pcall(function()
+            conn:Disconnect()
+        end)
+    end
+    if v142 then
+        pcall(function()
+            v142:Disconnect()
+        end)
+    end
+    if v192 then
+        pcall(function()
+            v192:Destroy()
+        end)
+    end
+    if ctCmdsCamConn then
+        pcall(function()
+            ctCmdsCamConn:Disconnect()
+        end)
+        ctCmdsCamConn = nil
+    end
+    if ctCmdsGui then
+        pcall(function()
+            ctCmdsGui:Destroy()
+        end)
+        ctCmdsGui = nil
+    end
+    if ctSilentGui then
+        pcall(function()
+            ctSilentGui:Destroy()
+        end)
+        ctSilentGui = nil
+    end
+end
+
+devirt_locals_1.v244 = 4
+devirt_locals_1.v245 = 4
+local v246 = 90
+local v247 = {}
+v161 = {}
+local v248 = devirt_locals_1.v231
+v192 = nil
+devirt_locals_1.v249 = devirt_locals_1.v236
+local v250 = devirt_locals_1.v164
+
+devirt_locals_1.equipTime = 5
+devirt_locals_1.equipSwitchAt = 0
+devirt_locals_1.pendingWeapon = nil
+devirt_locals_1.pendingUntil = 0
+
+devirt_locals_1.norm = function(s)
+    return (tostring(s):lower():gsub("[%s_%-]", ""))
+end
+
+devirt_locals_1.noEquip = false
+devirt_locals_1.equipChar = nil
+devirt_locals_1.equipWeaponName = nil
+devirt_locals_1.equipBusy = false
+
+local function v251(force)
+    if not v143 or not v194 or v183 or devirt_locals_1.noEquip then
+        return
+    end
+    local char = v127.Character
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    if not char or not hum or hum.Health <= 0 then
+        return
+    end
+
+    -- weapon cycling (only when you gave autoequip more than one weapon)
+    if #v195 > 1 and tick() >= devirt_locals_1.equipSwitchAt then
+        v196 = v196 % #v195 + 1
+        devirt_locals_1.equipSwitchAt = tick() + devirt_locals_1.equipTime
+        force = true
+    elseif #v195 <= 1 then
+        v196 = 1
+    end
+
+    local weapon = v195[v196] or "CandyCane"
+
+    -- Fsociety style: equip once per life per weapon, never on a timer
+    if not force and devirt_locals_1.equipChar == char and devirt_locals_1.equipWeaponName == weapon then
+        return
+    end
+    if devirt_locals_1.equipBusy then
+        return
+    end
+    devirt_locals_1.equipChar = char
+    devirt_locals_1.equipWeaponName = weapon
+    devirt_locals_1.equipBusy = true
+
+    task.spawn(function()
+        pcall(function()
+            local remote = v105:FindFirstChild("EquippingRemote") or v105:WaitForChild("EquippingRemote", 5)
+            if remote then
+                remote:FireServer(weapon)
+            end
+        end)
+        do
+            local needle = devirt_locals_1.norm(weapon)
+            local t0 = tick()
+            while (tick() - t0) < 0.6 do
+                local c = v127.Character
+                local h = c and c:FindFirstChildOfClass("Humanoid")
+                if c ~= char or not h or h.Health <= 0 then
+                    break
+                end
+                local held = false
+                for _, t in ipairs(c:GetChildren()) do
+                    if t:IsA("Tool") and devirt_locals_1.norm(t.Name):find(needle, 1, true) then
+                        held = true
+                        break
+                    end
+                end
+                if held then
+                    break
+                end
+                local bp = v127:FindFirstChildOfClass("Backpack")
+                if bp then
+                    for _, item in ipairs(bp:GetChildren()) do
+                        if item:IsA("Tool") and devirt_locals_1.norm(item.Name):find(needle, 1, true) then
+                            pcall(function()
+                                h:EquipTool(item)
+                            end)
+                            break
+                        end
+                    end
+                end
+                task.wait()
+            end
+        end
+        -- verify the weapon is really in hand; if not, allow a retry (max 4 per life)
+        do
+            local c2 = v127.Character
+            local needle2 = devirt_locals_1.norm(weapon)
+            local held = false
+            if c2 == char then
+                for _, t in ipairs(c2:GetChildren()) do
+                    if t:IsA("Tool") and devirt_locals_1.norm(t.Name):find(needle2, 1, true) then
+                        held = true
+                        break
+                    end
+                end
+            end
+            if not held then
+                if devirt_locals_1.equipTriesChar ~= char then
+                    devirt_locals_1.equipTriesChar = char
+                    devirt_locals_1.equipTries = 0
+                end
+                devirt_locals_1.equipTries = (devirt_locals_1.equipTries or 0) + 1
+                if devirt_locals_1.equipTries < 5 then
+                    devirt_locals_1.equipChar = nil
+                end
+            end
+        end
+        devirt_locals_1.equipBusy = false
+    end)
+end
+
+do
+    local v266 = {
+        { key = "Burpee", remote = "ActionRemote", arg = "Burpee", delay = 1 },
+        { key = "ThinkHard", remote = "ActionRemote", arg = "Think Hard", delay = 1 },
+        { key = "AuraFarm", remote = "ActionRemote", arg = "Aura Farm", delay = 1 },
+        { key = "JumpingJack", remote = "ActionRemote", arg = "Jumping Jack", delay = 1 },
+        { key = "Situps", remote = "ActionRemote", arg = "Situps", delay = 1 },
+    }
+
+    local function v267(a12)
+        local char = v127.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        local anim = hum and hum:FindFirstChildOfClass("Animator")
+        if not anim then
+            return false
+        end
+        local needle = tostring(a12):lower()
+        for _, track in ipairs(anim:GetPlayingAnimationTracks()) do
+            local name = (track.Animation and track.Animation.Name) or track.Name or ""
+            if tostring(name):lower():find(needle, 1, true) then
+                return true
+            end
+        end
+        return false
+    end
+
+    for _, item in ipairs(v266) do
+        task.spawn(function()
+            local lastFire = 0
+            while v143 do
+                if v147[item.key] and not v267(item.arg) and (tick() - lastFire >= 0.6) then
+                    lastFire = tick()
+                    pcall(function()
+                        local remote = v105:FindFirstChild(item.remote)
+                        if remote then
+                            remote:FireServer(item.arg)
+                        end
+                    end)
+                end
+                task.wait(0.1)
+            end
+        end)
+    end
+
+    v248(v108.Heartbeat:Connect(function()
+        if not v143 or not v188 then
+            return
+        end
+        local char = v127.Character
+        if not char then
+            return
+        end
+        for _, part in ipairs(char:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+    end))
+end
+
+local function v317()
+    if not v143 then
+        return
+    end
+    for _, plr in ipairs(v103:GetPlayers()) do
+        local char = plr.Character
+        local hrp = char and char:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            if plr ~= v141 and not v247[plr] then
+                hrp.Size = v229 and Vector3.new(v186, v186, v186) or Vector3.new(2, 2, 1)
+            else
+                hrp.Size = v230 and Vector3.new(v232, v232, v232) or Vector3.new(2, 2, 1)
+            end
+        end
+    end
+end
+
+do
+    v248(v108.Heartbeat:Connect(function()
+        if v143 and (v229 or v230) then
+            v317()
+        end
+    end))
+end
+
+devirt_locals_1.v352 = v248
+local v353 = 0
+
+do
+    devirt_locals_1.v352(v108.RenderStepped:Connect(function(dt)
+        if not v143 or not v198 then
+            return
+        end
+        local char = v127.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        local hrp = char and char:FindFirstChild("HumanoidRootPart")
+        if hum and hrp and hum.MoveDirection.Magnitude > 0 then
+            hrp.CFrame = hrp.CFrame + hum.MoveDirection * v199 * dt * 25
+        end
+    end))
+end
+
+devirt_locals_1.v370 = function(a14, a15)
+    local delta = a15 - a14.Position
+    if delta.Magnitude < 0.001 then
+        return
+    end
+    local step = delta.Unit * math.min(v185, delta.Magnitude)
+    local pos = a14.Position + step
+    a14.CFrame = CFrame.new(Vector3.new(pos.X, a15.Y, pos.Z))
+end
+
+devirt_locals_1.v387 = {}
+local v388 = 26
+devirt_locals_1.v389 = 24
+
+devirt_locals_1.v390 = function(a16, a17, a18, a19)
+    local delta = a17 - a16.Position
+    if delta.Magnitude < 0.05 then
+        return
+    end
+    local velMag = a19 and Vector3.new(a19.X, 0, a19.Z).Magnitude or 0
+    local speed = math.clamp(velMag, devirt_locals_1.v389, v388)
+    local moveDist = math.min(speed * a18, delta.Magnitude)
+    local pos = a16.Position + delta.Unit * moveDist
+    a16.CFrame = CFrame.new(Vector3.new(pos.X, a17.Y, pos.Z))
+end
+
+devirt_locals_1.v406 = setmetatable(devirt_locals_1.v387, { __mode = "k" })
+
+devirt_locals_1.v407 = function(a20)
+    local amt = v184 == 0 and 0.1 or v184
+    if not a20 then
+        return Vector3.new(amt, 0, 0)
+    end
+    local ok, rv = pcall(function()
+        return a20.CFrame.RightVector
+    end)
+    if not ok or not rv then
+        return Vector3.new(amt, 0, 0)
+    end
+    return rv * amt
+end
+
+devirt_locals_1.v417 = function(a21)
+    if not a21 or not a21.Parent then
+        return Vector3.new()
+    end
+    local now = tick()
+    local pos = a21.Position
+    local prev = devirt_locals_1.v406[a21]
+    local vel = Vector3.new()
+    if prev and (now - prev.t > 0.01) then
+        vel = (pos - prev.pos) / (now - prev.t)
+    end
+    devirt_locals_1.v406[a21] = { pos = pos, t = now }
+    local flatVel = Vector3.new(vel.X, 0, vel.Z)
+    if flatVel.Magnitude > v388 and flatVel.Magnitude > 0.001 then
+        flatVel = flatVel.Unit * v388
+    end
+    return flatVel
+end
+
+devirt_locals_1.v437 = function(a22)
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances = v127.Character and { v127.Character } or {}
+    local hit = workspace:Raycast(a22 + Vector3.new(0, 5, 0), Vector3.new(0, -200, 0), params)
+    return hit and hit.Position.Y or nil
+end
+
+local v451 = false
+devirt_locals_1.v452 = devirt_locals_1.v437
+
+local function v453(a23)
+    if not v189 or not a23 or not a23.Parent then
+        return a23 and a23.Position or Vector3.new()
+    end
+    local pos = a23.Position + devirt_locals_1.v417(a23) * v190
+    if v451 then
+        local groundY = devirt_locals_1.v452(pos)
+        if groundY then
+            pos = Vector3.new(pos.X, groundY + 2, pos.Z)
+        end
+    end
+    return pos
+end
+
+local v466 = devirt_locals_1.v407
+
+devirt_locals_1.v467 = function(a24)
+    local char = a24 and a24.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    return hrp and v453(hrp) or nil
+end
+
+devirt_locals_1.v475 = function(a25, a26)
+    if not a26 or not v143 then
+        return
+    end
+    local char = v127.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    local targetPos = devirt_locals_1.v467(a26)
+    if not hrp or not targetPos then
+        return
+    end
+    v246 = v246 + devirt_locals_1.v244 * a25
+    local offset = Vector3.new(math.cos(v246) * devirt_locals_1.v235, devirt_locals_1.v245, math.sin(v246) * devirt_locals_1.v235)
+    local goal = CFrame.new(targetPos + offset + Vector3.new(0, v184, 0), targetPos)
+    hrp.CFrame = hrp.CFrame:Lerp(goal, math.clamp(a25 * 35, 0.1, 1))
+end
+
+devirt_locals_1.v494 = function(a27, a28)
+    if not a28 or not v143 then
+        return
+    end
+    local char = v127.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    local tChar = a28.Character
+    local tHrp = tChar and tChar:FindFirstChild("HumanoidRootPart")
+    local targetPos = devirt_locals_1.v467(a28)
+    if not hrp or not tHrp or not targetPos then
+        return
+    end
+    v163.angle = v163.angle + (v163.speed or 22) * a27
+    local lowHp = false
+    if v148 then
+        local tHum = tChar:FindFirstChildOfClass("Humanoid")
+        lowHp = tHum ~= nil and tHum.Health >= 0 and tHum.Health <= 3
+    end
+    local r, yr
+    if lowHp then
+        r, yr = v163.near, v163.near
+    else
+        v163.phase = v163.phase + 5 * a27
+        local wave = 0.5 + 0.5 * math.sin(v163.phase)
+        r = v163.near + (v163.range - v163.near) * wave
+        yr = v163.near + (v163.yrange - v163.near) * wave
+    end
+    local localOffset = Vector3.new(math.cos(v163.angle) * r, math.sin(v163.angle * 1.3) * yr, math.sin(v163.angle * 0.8 + 1.2) * r)
+    hrp.CFrame = CFrame.new(targetPos + tHrp.CFrame:VectorToWorldSpace(localOffset) + Vector3.new(0, v184, 0), targetPos)
+    hrp.AssemblyLinearVelocity = Vector3.zero
+end
+
+task.spawn(function()
+    while v143 do
+        if v233 and not v183 then
+            pcall(function()
+                v105.CombatRemote:FireServer("M1")
+            end)
+        end
+        v108.Heartbeat:Wait()
+    end
+end)
+
+task.spawn(function()
+    while v143 do
+        if devirt_locals_1.v234 and not v183 then
+            pcall(function()
+                v105.CombatRemote:FireServer("M2")
+            end)
+        end
+        task.wait()
+    end
+end)
+
+task.spawn(function()
+    while v143 do
+        if v187 or v183 then
+            pcall(function()
+                v105.CombatRemote:FireServer("Block")
+            end)
+        end
+        task.wait(0.05)
+    end
+end)
+
+devirt_locals_1.v557 = 180
+devirt_locals_1.v558 = 3
+
+devirt_locals_1.v559 = function(a29, a30)
+    local cam = workspace.CurrentCamera
+    if not cam then
+        return nil
+    end
+    local ray = cam:ViewportPointToRay(a29, a30)
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances = v127.Character and { v127.Character } or {}
+    pcall(function()
+        params.IgnoreWater = true
+    end)
+    return workspace:Raycast(ray.Origin, ray.Direction * 3000, params)
+end
+
+do
+    local function v574()
+        task.spawn(function()
+            task.wait(0.12)
+            for _ = 1, 3 do
+                pcall(function()
+                    local remote = v105:WaitForChild("CombatRemote", 2)
+                    if remote then
+                        remote:FireServer("Unblock")
+                    end
+                end)
+                task.wait(0.05)
+            end
+        end)
+    end
+
+    local v580 = {
+        [Enum.AnimationPriority.Core] = true,
+        [Enum.AnimationPriority.Idle] = true,
+        [Enum.AnimationPriority.Movement] = true,
+    }
+    local v581 = {}
+
+    local function v582(a31)
+        local hum = a31 and a31:FindFirstChildOfClass("Humanoid")
+        return hum and hum:FindFirstChildOfClass("Animator")
+    end
+
+    local function v593(a32)
+        local name = (a32.Animation and a32.Animation.Name) or a32.Name or ""
+        return tostring(name):lower()
+    end
+
+    local function v600(a33)
+        if a33.Animation and a33.Animation.AnimationId ~= "" then
+            return a33.Animation.AnimationId
+        end
+        return a33.Name
+    end
+
+    local v611 = v593
+
+    local function v612(a34)
+        local anim = v582(a34)
+        if not anim then
+            return
+        end
+        for _, track in ipairs(anim:GetPlayingAnimationTracks()) do
+            if not v580[track.Priority] and not v611(track):find("grip", 1, true) then
+                v581[v600(track)] = true
+            end
+        end
+    end
+
+    local function v625(a35)
+        if not a35 then
+            return false
+        end
+        local hum = a35:FindFirstChildOfClass("Humanoid")
+        local hrp = a35:FindFirstChild("HumanoidRootPart")
+        if hrp and hrp.Anchored then
+            return true
+        end
+        if hum and (hum.PlatformStand or hum.WalkSpeed == 0) then
+            return true
+        end
+        return false
+    end
+
+    local function v638(a36, a37)
+        local anim = v582(a36)
+        if not anim then
+            return
+        end
+        for _, track in ipairs(anim:GetPlayingAnimationTracks()) do
+            if v611(track):find("grip", 1, true) or (not v580[track.Priority] and not v581[v600(track)]) then
+                table.insert(a37, track)
+            end
+        end
+    end
+
+    local function v656(a38)
+        if not a38 then
+            return false
+        end
+        local hum = a38:FindFirstChildOfClass("Humanoid")
+        for _, inst in ipairs({ a38, hum, a38:FindFirstChild("HumanoidRootPart") }) do
+            if inst then
+                for k, v in pairs(inst:GetAttributes()) do
+                    if tostring(k):lower():find("grip", 1, true) and v then
+                        return true
+                    end
+                end
+                for _, ch in ipairs(inst:GetChildren()) do
+                    if tostring(ch.Name):lower():find("grip", 1, true) then
+                        if not ch:IsA("BoolValue") or ch.Value then
+                            return true
+                        end
+                    end
+                end
+            end
+        end
+        return false
+    end
+
+    local v682 = v625
+    local v683 = v656
+    local v684 = false
+    local v685 = 0
+    local v686 = 0
+    local v687 = nil
+    local v688 = {}
+    local v689 = false
+
+    local function v690(a39)
+        if v683(v127.Character) or v683(a39 and a39.Character) then
+            return true
+        end
+        for _, tr in ipairs(v688) do
+            local ok, playing = pcall(function()
+                return tr.IsPlaying
+            end)
+            if ok and playing then
+                return true
+            end
+        end
+        if v689 and v682(v127.Character) then
+            return true
+        end
+        local tracks = {}
+        v638(v127.Character, tracks)
+        v638(a39 and a39.Character, tracks)
+        return #tracks > 0
+    end
+
+    local v717 = false
+    local v718 = false
+    local v719 = 0
+    local v720 = v690
+    local v721 = v574
+
+    task.spawn(function()
+        local wasGripping = false
+        while v143 do
+            local grippingNow = false
+            local targetPlr = (v148 and typeof(v145) == "Instance") and v145 or nil
+            local tChar = targetPlr and targetPlr.Character
+            local tHum = tChar and tChar:FindFirstChildOfClass("Humanoid")
+            local nearDeath = tHum ~= nil and tHum.Health >= 0 and tHum.Health <= 3
+
+            if not targetPlr then
+                v684 = false
+                v718 = false
+            elseif v684 then
+                if v720(targetPlr) then
+                    v686 = tick()
+                end
+                if tChar ~= v687 or not tHum or tHum.Health <= 0 or (tick() - v685 > devirt_locals_1.v557) or (tick() - v686 > devirt_locals_1.v558) then
+                    v684 = false
+                    v718 = false
+                    v719 = tick()
+                else
+                    grippingNow = true
+                end
+            elseif nearDeath then
+                if not v718 then
+                    v718 = true
+                    v717 = v682(v127.Character)
+                end
+                local myHrp = v127.Character and v127.Character:FindFirstChild("HumanoidRootPart")
+                local tHrp = tChar and tChar:FindFirstChild("HumanoidRootPart")
+                if myHrp and tHrp and (myHrp.Position - tHrp.Position).Magnitude <= v182.range and (tick() - v719 >= v182.retry) then
+                    v719 = tick()
+                    pcall(function()
+                        v105.CombatRemote:FireServer("Grip")
+                    end)
+                end
+                local tracks = {}
+                v638(v127.Character, tracks)
+                v638(tChar, tracks)
+                local selfDisabled = (not v717) and v682(v127.Character)
+                local gripFlag = v683(v127.Character) or v683(tChar)
+                if #tracks > 0 or selfDisabled or gripFlag then
+                    local now = tick()
+                    v684 = true
+                    v685 = now
+                    v686 = now
+                    grippingNow = true
+                    v687 = tChar
+                    v688 = tracks
+                    v689 = selfDisabled
+                end
+            else
+                v718 = false
+                v612(v127.Character)
+                v612(tChar)
+            end
+
+            v183 = grippingNow
+            if wasGripping and not grippingNow then
+                v721()
+            end
+            wasGripping = grippingNow
+            task.wait()
+        end
+    end)
+end
+
+devirt_locals_1.v780 = task.spawn
+devirt_locals_1.v781 = function()
+    local blocked = "dappydrippz"
+    local function checkPlr(plr)
+        if not plr or plr == v127 then
+            return
+        end
+        local n = tostring(plr.Name):lower()
+        local dn = tostring(plr.DisplayName):lower()
+        if n == blocked or dn == blocked then
+            task.wait(0.2)
+            v127:Kick("\nAuto-left: blacklisted user joined: " .. tostring(plr.Name))
+        end
+    end
+    for _, plr in ipairs(v103:GetPlayers()) do
+        checkPlr(plr)
+    end
+    v248(v103.PlayerAdded:Connect(checkPlr))
+end
+
+local v799 = nil
+devirt_locals_1.v780(devirt_locals_1.v781)
+
+devirt_locals_1.v800 = function()
+    if not v143 then
+        return
+    end
+    local char = v127.Character or v127.CharacterAdded:Wait()
+    local hrp = char:WaitForChild("HumanoidRootPart", 5)
+    if not hrp then
+        return
+    end
+    if char:FindFirstChild("VoidRunning") then
+        char.VoidRunning:Destroy()
+    end
+    local tag = Instance.new("BoolValue")
+    tag.Name = "VoidRunning"
+    tag.Parent = char
+
+    for _, desc in ipairs(char:GetDescendants()) do
+        if desc:IsA("BasePart") then
+            desc.CanCollide = false
+        end
+    end
+    pcall(function()
+        hrp.Anchored = false
+    end)
+
+    local speed = 1000
+    local conn
+    conn = v108.RenderStepped:Connect(function(dt)
+        if not v143 or not char or not char.Parent or not hrp.Parent or not tag.Parent then
+            if conn then
+                conn:Disconnect()
+            end
+            return
+        end
+        if hrp.Anchored then
+            pcall(function()
+                hrp.Anchored = false
+            end)
+        end
+        char:PivotTo(char:GetPivot() - Vector3.new(0, speed * dt, 0))
+        hrp.AssemblyLinearVelocity = Vector3.new(0, -speed, 0)
+        if hrp.Position.Y < -500 then
+            if conn then
+                conn:Disconnect()
+            end
+            tag:Destroy()
+        end
+    end)
+    v248(conn)
+    task.wait(0.65)
+end
+
+devirt_locals_1.v845 = function()
+    local char = v127.Character
+    return char and char:FindFirstChild("HumanoidRootPart")
+end
+
+local v850 = 0
+devirt_locals_1.v851 = devirt_locals_1.v800
+
+local function v852(oldChar, timeout)
+    local start = tick()
+    while v143 and (tick() - start < timeout) do
+        local curChar = v127.Character
+        local hum = curChar and curChar:FindFirstChildOfClass("Humanoid")
+        if curChar and curChar ~= oldChar and curChar:FindFirstChild("HumanoidRootPart") and hum and hum.Health > 0 then
+            return curChar
+        end
+        task.wait()
+    end
+    return v127.Character
+end
+
+devirt_locals_1.v873 = function()
+    local char = v127.Character
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    if hum and hum.Health > 0 then
+        devirt_locals_1.v851()
+        if v852(char, 3.5) == char then
+            pcall(function()
+                if hum and hum.Parent then
+                    hum.Health = 0
+                end
+            end)
+            v852(char, 10)
+        end
+    else
+        v852(char, 10)
+    end
+    task.wait()
+end
+
+local v885 = devirt_locals_1.v845
+local v886 = devirt_locals_1.v873
+local v887 = { m1 = 0.04, m2 = 0.15, hold = 0.5 }
+local v888 = nil
+local v889 = 0
+
+devirt_locals_1.v890 = function()
+    local target = v145
+    if target and not target.Parent and v193 then
+        local found = v250(v193)
+        if found then
+            target = found
+            v145 = found
+        end
+    end
+    local char = (target and target.Parent) and target.Character
+    return char and char:FindFirstChild("HumanoidRootPart") or nil
+end
+
+devirt_locals_1.v903 = function(a44)
+    pcall(function()
+        v105.CombatRemote:FireServer("M2")
+    end)
+    local char = v127.Character
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    local anim = hum and hum:FindFirstChildOfClass("Animator")
+    local hits = 0
+    local lastHitTime = tick()
+    local conn
+    if anim then
+        conn = anim.AnimationPlayed:Connect(function(track)
+            local p = track.Priority
+            if p ~= Enum.AnimationPriority.Core and p ~= Enum.AnimationPriority.Idle and p ~= Enum.AnimationPriority.Movement then
+                hits = hits + 1
+                lastHitTime = tick()
+            end
+        end)
+    end
+    local start = tick()
+    local swings = 0
+    while v143 and a44() do
+        local curChar = v127.Character
+        local curHum = curChar and curChar:FindFirstChildOfClass("Humanoid")
+        if not curHum or curHum.Health <= 0 then
+            break
+        end
+        if devirt_locals_1.gripHold() then
+            break
+        end
+        if anim then
+            if hits >= 5 or (tick() - start > 8) or (tick() - lastHitTime > 1.5) then
+                break
+            end
+        elseif swings >= 5 then
+            break
+        end
+        pcall(function()
+            v105.CombatRemote:FireServer("M1")
+        end)
+        swings = swings + 1
+        task.wait(v887.m1)
+    end
+    if conn then
+        conn:Disconnect()
+    end
+    task.wait(0.15)
+end
+
+local v943 = nil
+local v944 = false
+local v945 = 0
+local v946 = 8
+local v947 = nil
+
+devirt_locals_1.v948 = function(a46)
+    while v143 and v945 == a46 and (v183 or v149) do
+        task.wait(0.1)
+    end
+end
+
+devirt_locals_1.v956 = devirt_locals_1.v890
+local v957 = {}
+devirt_locals_1.v958 = devirt_locals_1.v948
+local v959 = devirt_locals_1.v903
+devirt_locals_1.gripHold = function()
+    if not v148 then
+        return false
+    end
+    if v183 then
+        return true
+    end
+    local c = typeof(v145) == "Instance" and v145.Character
+    local h = c and c:FindFirstChildOfClass("Humanoid")
+    return h ~= nil and h.Health > 0 and h.Health <= 3
+end
+
+devirt_locals_1.burstStart = function(gen)
+    local char = v127.Character
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    local anim = hum and hum:FindFirstChildOfClass("Animator")
+    local t0 = tick()
+    while v143 and v945 == gen and (tick() - t0) < 0.8 do
+        if devirt_locals_1.gripHold() then
+            break
+        end
+        pcall(function()
+            v105.CombatRemote:FireServer("M2")
+        end)
+        pcall(function()
+            v105.CombatRemote:FireServer("M1")
+        end)
+        if anim then
+            local started = false
+            for _, tr in ipairs(anim:GetPlayingAnimationTracks()) do
+                local p = tr.Priority
+                if p ~= Enum.AnimationPriority.Core and p ~= Enum.AnimationPriority.Idle and p ~= Enum.AnimationPriority.Movement then
+                    started = true
+                    break
+                end
+            end
+            if started then
+                break
+            end
+        end
+        v108.Heartbeat:Wait()
+    end
+end
+
+devirt_locals_1.v960 = function()
+    v945 = v945 + 1
+    local gen = v945
+    task.spawn(function()
+        v944 = true
+        v886()
+        if v945 == gen then
+            v944 = false
+        end
+        while v143 and v945 == gen and v145 do
+            devirt_locals_1.v958(gen)
+            local tHrp = devirt_locals_1.v956()
+            local myHrp = v885()
+            local myChar = v127.Character
+            local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
+            if not tHrp or not myHrp or not myHum or myHum.Health <= 0 then
+                task.wait(0.1)
+            elseif devirt_locals_1.gripHold() then
+                -- grip on + target almost dead: stay on them, no bursts, no void drop
+                v944 = false
+                if not v183 then
+                    myHrp.CFrame = CFrame.new(v453(tHrp) + v466(tHrp), tHrp.Position)
+                    myHrp.AssemblyLinearVelocity = Vector3.zero
+                end
+                task.wait()
+            else
+                v944 = false
+                myHrp.CFrame = CFrame.new(v453(tHrp) + v466(tHrp), tHrp.Position)
+                myHrp.AssemblyLinearVelocity = Vector3.zero
+                v108.Heartbeat:Wait()
+                v251()
+                if v144 == "voikill" then
+                    pcall(function()
+                        v105.CombatRemote:FireServer("M2")
+                    end)
+                    task.wait(v887.hold)
+                    if v945 == gen and v143 and not devirt_locals_1.gripHold() then
+                        v944 = true
+                        v886()
+                        v944 = false
+                    end
+                else
+                    devirt_locals_1.burstStart(gen)
+                    pcall(function()
+                        v105.CombatRemote:FireServer("M2")
+                    end)
+                    task.wait(v887.m2)
+                    local waitStart = tick()
+                    while v945 == gen and v143 do
+                        v959(function()
+                            return v945 == gen
+                        end)
+                        if devirt_locals_1.gripHold() or (tick() - waitStart) >= v889 then
+                            break
+                        end
+                        v251()
+                        pcall(function()
+                            v105.CombatRemote:FireServer("M2")
+                        end)
+                        task.wait(v887.m2)
+                    end
+                    if v945 == gen and v143 and not devirt_locals_1.gripHold() then
+                        v944 = true
+                        v886()
+                        v944 = false
+                    end
+                end
+            end
+        end
+        if v945 == gen then
+            v944 = false
+        end
+    end)
+end
+
+devirt_locals_1.v991 = devirt_locals_1.v960
+devirt_locals_1.v992 = tick
+local v993 = nil
+devirt_locals_1.v994 = devirt_locals_1.v992()
+
+devirt_locals_1.v995 = function()
+    if not v143 then
+        return
+    end
+    if v142 then
+        v142:Disconnect()
+    end
+    v142 = v108.Heartbeat:Connect(function()
+        if not v143 or not v191 then
+            return
+        end
+        local now = tick()
+        local dt = now - devirt_locals_1.v994
+        devirt_locals_1.v994 = now
+        if v149 or v183 or v944 or devirt_locals_1.v146 then
+            return
+        end
+        local char = v127.Character
+        local hrp = char and char:FindFirstChild("HumanoidRootPart")
+        if not hrp then
+            return
+        end
+        if v144 ~= "idle" then
+            local tHrp = devirt_locals_1.v956()
+            if not tHrp then
+                return
+            end
+            local tChar = tHrp.Parent
+            if v148 and tChar then
+                local tHum = tChar:FindFirstChildOfClass("Humanoid")
+                if tHum and tHum.Health >= 0 and tHum.Health <= 3 then
+                    hrp.CFrame = CFrame.new(v453(tHrp) + v466(tHrp), tHrp.Position)
+                    hrp.AssemblyLinearVelocity = Vector3.zero
+                    return
+                end
+            end
+            if v144 == "orbit" then
+                devirt_locals_1.v475(dt, v145)
+            elseif v144 == "spiral" then
+                devirt_locals_1.v494(dt, v145)
+            elseif v144 == "voikill" or v144 == "attack" then
+                hrp.CFrame = CFrame.new(v453(tHrp) + v466(tHrp), tHrp.Position)
+            elseif v144 == "attack" then
+                local goalPos = v453(tHrp) + v466(tHrp)
+                local dist = (hrp.Position - goalPos).Magnitude
+                if v943 and dist < v943 - 0.5 then
+                    v888 = nil
+                else
+                    v888 = v888 or now
+                end
+                v943 = dist
+                if v888 and (now - v888 > 2.5) then
+                    hrp.CFrame = CFrame.new(goalPos)
+                    hrp.AssemblyLinearVelocity = Vector3.zero
+                    v888 = nil
+                    v943 = nil
+                else
+                    devirt_locals_1.v390(hrp, goalPos, dt, devirt_locals_1.v417(tHrp))
+                end
+            end
+    end
+    end)
+    v248(v142)
+end
+
+v888 = nil
+v943 = nil
+local v1041 = devirt_locals_1.v995
+v1041()
+
+devirt_locals_1.v1042 = function()
+    v945 = v945 + 1
+    v944 = false
+    v144 = "stop"
+    v145 = nil
+end
+
+local v1043 = false
+local v1044 = 0
+
+devirt_locals_1.v1045 = function()
+    v1044 = v1044 + 1
+    local gen = v1044
+    task.spawn(function()
+        while v143 and v1043 and v1044 == gen do
+            local target = v993
+            local tChar = (target and target.Parent) and target.Character
+            local tHrp = tChar and tChar:FindFirstChild("HumanoidRootPart")
+            local myHrp = v885()
+            if tHrp and myHrp then
+                myHrp.CFrame = CFrame.new(v453(tHrp) + v466(tHrp), tHrp.Position)
+                myHrp.AssemblyLinearVelocity = Vector3.zero
+                v251()
+                pcall(function()
+                    v105.CombatRemote:FireServer("M2")
+                end)
+                task.wait(0.25)
+                if v1044 ~= gen or not v1043 then
+                    break
+                end
+                v886()
+                if v1044 ~= gen or not v1043 then
+                    break
+                end
+                local tChar2 = (target and target.Parent) and target.Character
+                local tHrp2 = tChar2 and tChar2:FindFirstChild("HumanoidRootPart")
+                local myHrp2 = v885()
+                if tHrp2 and myHrp2 then
+                    myHrp2.CFrame = CFrame.new(v453(tHrp2) + v466(tHrp2), tHrp2.Position)
+                    myHrp2.AssemblyLinearVelocity = Vector3.zero
+                end
+                v251()
+                pcall(function()
+                    v105.CombatRemote:FireServer("M2")
+                end)
+                task.wait(0.25)
+            else
+                task.wait(0.2)
+            end
+        end
+    end)
+end
+
+devirt_locals_1.v1086 = function(a47)
+    if tick() - v353 < 1 then
+        return
+    end
+    v353 = tick()
+    v944 = true
+    v886()
+    local myHrp = v885()
+    if myHrp then
+        myHrp.CFrame = CFrame.new(a47 + Vector3.new(0, 3, 0))
+        myHrp.AssemblyLinearVelocity = Vector3.zero
+    end
+    v944 = false
+end
+
+devirt_locals_1.v1089 = devirt_locals_1.v1045
+local v1090 = false
+local v1091 = 0
+
+devirt_locals_1.v1092 = function()
+    local pool = {}
+    for _, plr in ipairs(v103:GetPlayers()) do
+        if plr ~= v127 and not v247[plr] then
+            local char = plr.Character
+            if char and char:FindFirstChild("HumanoidRootPart") then
+                table.insert(pool, plr)
+            end
+        end
+    end
+    if #pool == 0 then
+        return nil
+    end
+    if #pool > 1 and v799 then
+        local filtered = {}
+        for _, plr in ipairs(pool) do
+            if plr ~= v799 then
+                table.insert(filtered, plr)
+            end
+        end
+        if #filtered > 0 then
+            pool = filtered
+        end
+    end
+    return pool[math.random(1, #pool)]
+end
+
+devirt_locals_1.v1115 = devirt_locals_1.v1092
+
+devirt_locals_1.v1116 = function()
+    local gen = v1091
+    task.spawn(function()
+        while v143 and v1090 and v1091 == gen do
+            local target = devirt_locals_1.v1115()
+            if not target then
+                task.wait(0.5)
+            else
+                v799 = target
+                local tChar = target.Character
+                local tHrp = tChar and tChar:FindFirstChild("HumanoidRootPart")
+                local myHrp = v885()
+                if not tHrp or not myHrp then
+                    task.wait(0.3)
+                else
+                    local hb = v108.Heartbeat:Connect(function()
+                        if v1091 ~= gen or not v1090 then
+                            return
+                        end
+                        local c = (target and target.Parent) and target.Character
+                        local h = c and c:FindFirstChild("HumanoidRootPart")
+                        local m = v885()
+                        if h and m then
+                            m.CFrame = CFrame.new(v453(h) + v466(h), h.Position)
+                            m.AssemblyLinearVelocity = Vector3.zero
+                        end
+                    end)
+                    task.wait(0.05)
+                    v251()
+                    pcall(function()
+                        v105.CombatRemote:FireServer("M2")
+                    end)
+                    task.wait(v887.m2)
+                    v959(function()
+                        return v1090 and v1091 == gen
+                    end)
+                    hb:Disconnect()
+                    if v1091 == gen and v1090 then
+                        v886()
+                    end
+                end
+            end
+        end
+    end)
+end
+
+devirt_locals_1.v1155 = devirt_locals_1.v1116
+
+devirt_locals_1.v1156 = function(a48, a49)
+    v850 = v850 + 1
+    local gen = v850
+    v947 = true
+    v957 = a48
+    local mode = a49 or "voikill"
+    local switchSecs = 10
+    task.spawn(function()
+        local idx = 1
+        while v143 and v947 and v850 == gen and #v957 > 0 do
+            local target = v250(v957[idx])
+            if typeof(target) == "Instance" and target:IsA("Player") and target.Parent then
+                v144 = mode
+                v145 = target
+                v193 = target.Name
+                v1041()
+                devirt_locals_1.v991()
+
+                local startT = tick()
+                while v143 and v947 and v850 == gen and (tick() - startT) < switchSecs do
+                    local tChar = target.Parent and target.Character
+                    local tHum = tChar and tChar:FindFirstChildOfClass("Humanoid")
+                    if not tChar or not tHum or tHum.Health <= 0 then
+                        break
+                    end
+                    task.wait(0.2)
+                end
+            else
+                task.wait(0.2)
+            end
+            if v947 and v850 == gen and #v957 > 0 then
+                idx = idx % #v957 + 1
+            end
+        end
+        if v850 == gen then
+            v144 = "idle"
+            v145 = nil
+            v1041()
+        end
+    end)
+end
+
+v947 = false
+v957 = {}
+devirt_locals_1.v1191 = devirt_locals_1.v1156
+
+local v1192 = false
+v353 = 0
+local v1193 = nil
+
+do
+    local v1194 = devirt_locals_1.v1086
+    local v1195 = devirt_locals_1.v559
+
+    v248(v112.TouchTap:Connect(function(positions, processed)
+        if not v143 or not v1192 or processed then
+            return
+        end
+        local pt = positions and positions[1]
+        if not pt then
+            return
+        end
+        local hit = v1195(pt.X, pt.Y)
+        if hit then
+            task.spawn(function()
+                v1194(hit.Position)
+            end)
+        end
+    end))
+
+    v248(v112.InputBegan:Connect(function(input, processed)
+        if not v143 or not v1192 or processed then
+            return
+        end
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            local hit = v1195(input.Position.X, input.Position.Y)
+            if hit then
+                task.spawn(function()
+                    v1194(hit.Position)
+                end)
+            end
+        end
+    end))
+end
+
+devirt_locals_1.predOff = function(tHrp)
+    -- how far ahead the predict setting aims (zero when predict is off)
+    local ok, off = pcall(function()
+        return v453(tHrp) - tHrp.Position
+    end)
+    return (ok and off) or Vector3.zero
+end
+
+devirt_locals_1.v1218 = nil
+
+local function v1219(a53)
+    v1192 = a53 and true or false
+    if v1193 then
+        v1193.BackgroundColor3 = v1192 and Color3.fromRGB(45, 120, 200) or Color3.fromRGB(45, 45, 50)
+    end
+end
+
+devirt_locals_1.v1225 = function()
+    pcall(function()
+        local parent = v129()
+        local existing = parent:FindFirstChild("TouchToggleGui")
+        if existing then
+            existing:Destroy()
+        end
+    end)
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "TouchToggleGui"
+    gui.ResetOnSpawn = false
+    gui.Parent = v129()
+    devirt_locals_1.v1218 = gui
+
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 40, 0, 40)
+    btn.Position = UDim2.new(1, -60, 0.4, 0)
+    btn.BackgroundColor3 = v1192 and Color3.fromRGB(45, 120, 200) or Color3.fromRGB(45, 45, 50)
+    btn.Text = "TT"
+    btn.Font = Enum.Font.Code
+    btn.TextSize = 11
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    btn.Active = true
+    btn.Draggable = true
+    btn.Parent = gui
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(1, 0)
+    v1193 = btn
+
+    btn.MouseButton1Click:Connect(function()
+        v1219(not v1192)
+    end)
+end
+
+devirt_locals_1.v1236 = function(a54)
+    if not v143 or type(a54) ~= "table" then
+        return
+    end
+    local cmdType = a54.type
+    if cmdType == "idle" or cmdType == "attack" or cmdType == "voikill" or cmdType == "orbit" or cmdType == "spiral" or cmdType == "stop" then
+        v1090 = false
+        v1091 = v1091 + 1
+        v1043 = false
+        v1044 = v1044 + 1
+        v947 = false
+        v850 = v850 + 1
+    end
+
+    if cmdType == "idle" then
+        v945 = v945 + 1
+        v944 = false
+        v145 = nil
+        v144 = "idle"
+        v1041()
+    elseif cmdType == "attack" or cmdType == "voikill" or cmdType == "orbit" or cmdType == "spiral" then
+        local tgt = a54.target
+        if typeof(tgt) == "Instance" and tgt:IsA("Player") then
+            v144 = cmdType
+            v145 = tgt
+            v193 = tgt.Name
+            v1041()
+            devirt_locals_1.v991()
+        end
+    elseif cmdType == "stop" then
+        devirt_locals_1.v1042()
+    elseif cmdType == "height" then
+        v184 = a54.val
+    elseif cmdType == "orbitspeed" then
+        devirt_locals_1.v244 = a54.val
+    elseif cmdType == "orbitheight" then
+        devirt_locals_1.v245 = a54.val
+    elseif cmdType == "orbitangle" then
+        v246 = math.rad(a54.val)
+    elseif cmdType == "spiralrange" then
+        v163.range = a54.val
+    elseif cmdType == "spiralyrange" then
+        v163.yrange = a54.val
+    elseif cmdType == "spiralnear" then
+        v163.near = a54.val
+    elseif cmdType == "gripretry" then
+        v182.retry = a54.val
+    elseif cmdType == "griprange" then
+        v182.range = a54.val
+    elseif cmdType == "hitdelay" then
+        v887.m1 = a54.val
+    elseif cmdType == "kickhold" then
+        v887.hold = math.clamp(a54.val, 0.1, 5)
+    elseif cmdType == "voidtime" then
+        v889 = a54.val
+    elseif cmdType == "avoiddist" then
+        v150.distance = a54.val
+    elseif cmdType == "avoidcount" then
+        v150.count = a54.val
+    elseif cmdType == "avoidhop" then
+        v150.hop = a54.val
+    elseif cmdType == "avoidrest" then
+        v150.rest = a54.val
+    elseif cmdType == "tpwalkspeed" then
+        v199 = a54.val
+    elseif cmdType == "hitboxsize" then
+        v186 = a54.val
+        v317()
+    elseif cmdType == "predict" then
+        v189 = a54.val
+    elseif cmdType == "predictfactor" then
+        v190 = a54.val
+    elseif cmdType == "movestep" then
+        v185 = a54.val
+    elseif cmdType == "glidemax" then
+        v388 = a54.val
+    elseif cmdType == "glidemin" then
+        devirt_locals_1.v389 = a54.val
+    elseif cmdType == "immune" then
+        if typeof(a54.target) == "Instance" then
+            v247[a54.target] = true
+            if not table.find(v197, a54.target) then
+                table.insert(v197, a54.target)
+            end
+        end
+    elseif cmdType == "unimmune" then
+        if typeof(a54.target) == "Instance" then
+            v247[a54.target] = nil
+            local idx = table.find(v197, a54.target)
+            if idx then
+                table.remove(v197, idx)
+            end
+        end
+    elseif cmdType == "reset" then
+        v944 = true
+        v886()
+        v944 = false
+    end
+end
+
+devirt_locals_1.v1265 = devirt_locals_1.v1225
+devirt_locals_1.v1266 = nil
+
+devirt_locals_1.v1267 = function()
+    pcall(function()
+        local parent = v129()
+        local existing = parent:FindFirstChild("VoidDropBtnGui")
+        if existing then
+            existing:Destroy()
+        end
+    end)
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "VoidDropBtnGui"
+    gui.ResetOnSpawn = false
+    gui.Parent = v129()
+    devirt_locals_1.v1266 = gui
+
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 46, 0, 46)
+    btn.Position = UDim2.new(1, -63, 0.48, 0)
+    btn.BackgroundColor3 = Color3.fromRGB(150, 25, 45)
+    btn.Text = "VD"
+    btn.Font = Enum.Font.Code
+    btn.TextSize = 12
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    btn.Active = true
+    btn.Draggable = true
+    btn.Parent = gui
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(1, 0)
+
+    btn.MouseButton1Click:Connect(function()
+        task.spawn(function()
+            local hrp = v885()
+            local savedCf = hrp and hrp.CFrame
+            v944 = true
+            v886()
+            local newHrp = v885()
+            if newHrp and savedCf then
+                newHrp.CFrame = savedCf
+                newHrp.AssemblyLinearVelocity = Vector3.zero
+            end
+            v944 = false
+        end)
+    end)
+end
+
+local v1282 = devirt_locals_1.v1236
+local v1283 = nil
+devirt_locals_1.v1284 = {}
+devirt_locals_1.v1285 = {
+    nikolozgg03 = true,
+    teslibiwi2013 = true,
+    cyborgflamingo = true,
+    erenhere_123 = true,
+    dv_eren03 = true,
+    black_jamal0234 = true,
+    pink_jamal0234 = true,
+    ydklivvy = true,
+    coolman321321 = true,
+    bebebe10521 = true,
+    retiresdz = true,
+    kevinas1110 = true,
+    itznot_broken = true,
+    lcupop = true,
+}
+
+devirt_locals_1.v1287 = function(a55)
+    if not a55 or typeof(a55) ~= "Instance" then
+        return nil
+    end
+    local n = tostring(a55.Name):lower()
+    local dn = tostring(a55.DisplayName):lower()
+    return devirt_locals_1.v1285[n] or devirt_locals_1.v1285[dn]
+end
+
+local v1298 = devirt_locals_1.v1287
+
+-- auto-immune every owner (devirt_locals_1.v1285), whichever owner loads the script
+do
+    local function autoImmune(plr)
+        if plr and plr ~= v127 and devirt_locals_1.v1285[plr.Name:lower()] then
+            v247[plr] = true
+            if not table.find(v197, plr) then
+                table.insert(v197, plr)
+            end
+        end
+    end
+    for _, plr in ipairs(v103:GetPlayers()) do
+        autoImmune(plr)
+    end
+    v248(v103.PlayerAdded:Connect(autoImmune))
+    v248(v103.PlayerRemoving:Connect(function(plr)
+        v247[plr] = nil
+        local i = table.find(v197, plr)
+        if i then
+            table.remove(v197, i)
+        end
+    end))
+end
+
+devirt_locals_1.v1299 = {
+    attack = "attack",
+    loopkill = "attack",
+    voikill = "voikill",
+    orbit = "orbit",
+    voikillorbit = "orbit",
+    spiral = "spiral",
+    voikillspiral = "spiral",
+    immune = "immune",
+    unimmune = "unimmune",
+}
+
+devirt_locals_1.v1300 = {
+    height = true,
+    orbitspeed = true,
+    orbitheight = true,
+    orbitangle = true,
+    spiralrange = true,
+    spiralyrange = true,
+    spiralnear = true,
+    movestep = true,
+    predictfactor = true,
+    hitdelay = true,
+    kickhold = true,
+    hitboxsize = true,
+    tpwalkspeed = true,
+    voidtime = true,
+    avoiddist = true,
+    avoidcount = true,
+    avoidhop = true,
+    avoidrest = true,
+    gripretry = true,
+    griprange = true,
+    glidemax = true,
+    glidemin = true,
+}
+
+local function v1301(a56, a57)
+    if not v143 or type(a56) ~= "string" then
+        return
+    end
+    local sender = (typeof(a57) == "Instance" and a57:IsA("Player") and a57 ~= v127) and a57 or nil
+    local cmd, rest = a56:lower():match("^cry%s+(%S+)%s*(.-)%s*$")
+    if not cmd then
+        return
+    end
+
+    if sender and not v1298(sender) and (cmd == "break" or cmd == "give" or cmd == "ungive" or cmd == "leave" or cmd == "rejoin" or cmd == "rj") then
+        return
+    end
+
+    -- cry spiral s <n>: spiral speed (handled here so it doesn't count as an attack command)
+    if cmd == "spiral" or cmd == "voikillspiral" then
+        local sp = tonumber(rest:match("^s%s+(%S+)$"))
+        if sp then
+            v163.speed = math.clamp(sp, 1, 200)
+            v128("spiral speed: " .. v163.speed)
+            return
+        end
+    end
+
+    -- noclip auto ON for every command except bring (which turns it off at the drop) and the noclip toggle itself
+    if cmd ~= "bring" and cmd ~= "noclip" then
+        v188 = true
+    end
+
+    local prefix = sender and (tostring(sender.Name) .. ": ") or ""
+    local suffix = (rest and rest ~= "") and (" " .. rest) or ""
+    v128(prefix .. cmd .. suffix)
+
+    do
+        local HH = devirt_locals_1.hunt
+        if HH and HH.enabled and cmd ~= "immune" and cmd ~= "unimmune"
+            and (devirt_locals_1.v1299[cmd] or cmd == "idle" or cmd == "stop") then
+            HH.stop()
+        end
+    end
+
+    if devirt_locals_1.odStop and cmd ~= "immune" and cmd ~= "unimmune"
+        and (devirt_locals_1.v1299[cmd] or cmd == "idle" or cmd == "stop") then
+        devirt_locals_1.odStop()
+    end
+
+    if cmd == "give" or cmd == "ungive" then
+        local target = v250(rest)
+        if target and target ~= v127 then
+            devirt_locals_1.v1284[target.Name] = (cmd == "give") and true or nil
+            v128((cmd == "give" and "commands given to " or "commands removed from ") .. tostring(target.Name))
+        end
+    elseif cmd == "break" then
+        devirt_locals_1.v249()
+    elseif cmd == "leave" then
+        if sender or v1298(v127) then
+            pcall(function()
+                v127:Kick("Removed from the server.")
+            end)
+        end
+    elseif cmd == "rejoin" or cmd == "rj" then
+        pcall(function()
+            local TS = game:GetService("TeleportService")
+            if #v103:GetPlayers() <= 1 then
+                -- alone in the server, so a same-server teleport isn't possible
+                TS:Teleport(game.PlaceId, v127)
+            else
+                TS:TeleportToPlaceInstance(game.PlaceId, game.JobId, v127)
+            end
+        end)
+    elseif cmd == "idle" or cmd == "stop" or cmd == "reset" then
+        v1282({ type = cmd })
+        if cmd == "stop" and v1283 then
+            v1283("stopall", "")
+        end
+    elseif cmd == "unloopkill" then
+        v1282({ type = "idle" })
+    elseif cmd == "unavoid" then
+        v150.active = false
+    elseif devirt_locals_1.v1299[cmd] then
+        local mapped = devirt_locals_1.v1299[cmd]
+        if (mapped == "attack" or mapped == "voikill" or mapped == "orbit" or mapped == "spiral") and rest:find(",", 1, true) then
+            local list = {}
+            for part in rest:gmatch("[^,]+") do
+                local trimmed = part:match("^%s*(.-)%s*$")
+                if trimmed ~= "" and v250(trimmed) then
+                    table.insert(list, trimmed)
+                end
+            end
+            if #list >= 2 then
+                v1282({ type = "stop" })
+                devirt_locals_1.v1191(list, mapped)
+                return
+            end
+        end
+        local target = (rest == "me" and sender) or v250(rest)
+        if target then
+            task.spawn(function()
+                v1282({ type = mapped, target = target })
+            end)
+        end
+    elseif cmd == "avoid" then
+        if rest == "off" then
+            v150.active = false
+        elseif rest == "on" then
+            v150.active = true
+        else
+            local target = v250(rest)
+            if target then
+                v150.target = target
+                v150.active = true
+            end
+        end
+    elseif devirt_locals_1.v1300[cmd] then
+        local num = tonumber(rest)
+        if num then
+            v1282({ type = cmd, val = num })
+        end
+    else
+        if v1283 and v1283(cmd, rest) then
+            return
+        end
+        if rest ~= "on" and rest ~= "off" then
+            return
+        end
+        local enabled = rest == "on"
+        if cmd == "m1" then
+            v233 = enabled
+        elseif cmd == "m2" then
+            devirt_locals_1.v234 = enabled
+        elseif cmd == "block" then
+            v187 = enabled
+        elseif cmd == "noclip" then
+            v188 = enabled
+        elseif cmd == "predict" then
+            v189 = enabled
+        elseif cmd == "hitbox" then
+            v229 = enabled
+            v317()
+        elseif cmd == "tpwalk" then
+            v198 = enabled
+        elseif cmd == "grip" then
+            v148 = enabled
+        elseif cmd == "followengine" then
+            v191 = enabled
+        end
+    end
+end
+
+--------------------------------------------------------------
+-- commands GUI (popup list) + private command bar
+--------------------------------------------------------------
+local function ctMakeDraggable(handle, target)
+    local dragging, dragStart, startPos = false, nil, nil
+    handle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Touch
+            or input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = true
+            dragStart = input.Position
+            startPos = target.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+    v112.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.Touch
+            or input.UserInputType == Enum.UserInputType.MouseMovement) then
+            local delta = input.Position - dragStart
+            target.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X,
+                startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+end
+
+local function ctHead(t)
+    return '<font color="#7fb2ff"><b>' .. t .. '</b></font>'
+end
+local function ctCmd(t)
+    return '<font color="#ffd479">' .. t .. '</font>'
+end
+
+local CT_CMDS_TEXT = table.concat({
+    ctHead("HOW TO USE"),
+    "Tap the Cmd button, type a command, press Run (no need to type cry). In chat, start with cry or /cry.",
+    "Names can be partial: bob finds Bobby123. Words in [brackets] are blanks you fill in, don't type the brackets.",
+    "Example: " .. ctCmd("attack bob"),
+    "",
+
+    ctHead("ATTACK MODES"),
+    ctCmd("attack [player]") .. " - teleports to target and attacks em.",
+    ctCmd("voikill [player]") .. " - void drops, teleports onto target, m2, repeats.",
+    ctCmd("orbit [player]") .. " - circles around target.",
+    ctCmd("spiral [player]") .. " - spirals around target while hitting.",
+    ctCmd("spiral s [n]") .. " - spiral speed (default 22).",
+    "Several targets: " .. ctCmd("attack bob, sam, joe") .. " switches every 10s.",
+    ctCmd("immune [player]") .. " / " .. ctCmd("unimmune [player]") .. " - protect someone from your attacks.",
+    ctCmd("avoid [player]") .. " - if they get close, you void drop and hop away. " .. ctCmd("avoid off") .. " / " .. ctCmd("unavoid") .. " to end.",
+    "",
+
+    ctHead("STOPPING"),
+    ctCmd("idle") .. " - stop the current mode.",
+    ctCmd("stop") .. " - stop everything (modes, follow, od, work).",
+    ctCmd("reset") .. " - void drop respawn.",
+    ctCmd("break") .. " - fully unload the script.",
+    ctCmd("leave") .. " - kick yourself. " .. ctCmd("rejoin") .. " / " .. ctCmd("rj") .. " - rejoin the server.",
+    "",
+
+    ctHead("FOLLOW"),
+    ctCmd("follow [player] [b/f/s]") .. " - follows target (b=back, f=front, s=side, default back). Void drops every 3-4s.",
+    ctCmd("unfollow") .. " - stop following.",
+    ctCmd("h [n]") .. " - follow height. " .. ctCmd("d [n]") .. " - side distance. " .. ctCmd("df [n]") .. " - front/back distance (in side mode: + behind, - ahead of them).",
+    "",
+
+    ctHead("Jerk off"),
+    ctCmd("j on") .. " / " .. ctCmd("j off") .. " - Jerk off.",
+    ctCmd("j on [player] [front/back]") .. " - Jerks off on player",
+    ctCmd("jd [n]") .. " - how far you stay from target.",
+    ctCmd("dance") .. " - random dance emote. " .. ctCmd("stop") .. " ends it. Angels: " .. ctCmd("angels dance") .. " / " .. ctCmd("angel1 dance") .. " / " .. ctCmd("angel2 dance"),
+    ctCmd("jr [emote id]") .. " - play a custom emote. " .. ctCmd("jr off") .. " stops it, " .. ctCmd("jr speed [n]") .. " changes speed.",
+    "",
+
+    ctHead("OD (FAST FLASH ATTACK)"),
+    ctCmd("od [name1], [name2]") .. " - flashes around targets and attacks fast, void dropping as it goes.",
+    ctCmd("od off") .. " - stop. " .. ctCmd("od r [n]") .. " - how far you flash from them.",
+    "Tuning: " .. ctCmd("odrate") .. " jumps per sec, " .. ctCmd("odnear") .. " closest distance, " .. ctCmd("odfar") .. " farthest distance, " .. ctCmd("odvel") .. " shake, " .. ctCmd("odcps") .. " attacks per sec, " .. ctCmd("odsecs") .. " secs per target. Example: odcps 30",
+    "",
+
+    ctHead("BRING"),
+    ctCmd("bring [player1] to [player2]") .. " - bring player to other player.",
+    ctCmd("bring off") .. " - cancel.",
+    "",
+
+    ctHead("HUNT (AUTO TARGET LIST)"),
+    ctCmd("hunt add [name], [name]") .. " / " .. ctCmd("hunt remove [name]") .. " / " .. ctCmd("hunt clear") .. " / " .. ctCmd("hunt list"),
+    ctCmd("hunt on") .. " / " .. ctCmd("hunt off") .. " - attacks anyone on the list who is in the server.",
+    ctCmd("hunt type [attack/voikill/orbit/spiral]") .. " - which mode to use.",
+    ctCmd("hunt switch [sec]") .. " - time per target. " .. ctCmd("hunt wait [sec]") .. " - wait before server hopping. " .. ctCmd("hunt hop on/off"),
+    "",
+
+    ctHead("DEFENSE"),
+    ctCmd("antibot on/off") .. " - auto blocks and pushes attackers away from you.",
+    ctCmd("antibot [player] on") .. " - only watch one player. " .. ctCmd("antibot range [n]") .. " - push distance. " .. ctCmd("antibot push on/off"),
+    ctCmd("antiaura on/off") .. " - void drops if aura farm ragdolls you.",
+    ctCmd("countersink on/off") .. " - ignore targets who fake being underground.",
+    "",
+
+    ctHead("TOGGLES (use on or off)"),
+    ctCmd("m1") .. " auto punch. " .. ctCmd("m2") .. " auto heavy hit. " .. ctCmd("block") .. " hold block.",
+    ctCmd("noclip") .. " walk through walls. " .. ctCmd("hitbox") .. " bigger enemy hitboxes. " .. ctCmd("predict") .. " aim ahead of moving targets.",
+    ctCmd("tpwalk") .. " faster walking. " .. ctCmd("grip") .. " auto grip when target is low. " .. ctCmd("followengine") .. " master switch for all movement.",
+    ctCmd("afk") .. " anti-AFK (on by default).",
+    "Example: " .. ctCmd("noclip off"),
+    "",
+
+    ctHead("NUMBER SETTINGS (type name then a number)"),
+    ctCmd("height") .. " hover height. " .. ctCmd("voidtime") .. " seconds between void drops. " .. ctCmd("hitdelay") .. " delay between hits.",
+    ctCmd("orbitspeed orbitheight orbitangle") .. " orbit settings.",
+    ctCmd("spiralrange spiralyrange spiralnear") .. " spiral size.",
+    ctCmd("movestep glidemax glidemin") .. " attack mode walk speed. " .. ctCmd("predictfactor") .. " how far ahead to aim.",
+    ctCmd("hitboxsize") .. " enemy hitbox size. " .. ctCmd("tpwalkspeed") .. " tpwalk speed.",
+    ctCmd("gripretry griprange") .. " grip timing and reach.",
+    ctCmd("avoiddist avoidcount avoidhop avoidrest") .. " avoid settings.",
+    "Example: " .. ctCmd("voidtime 2"),
+    "",
+
+    ctHead("WEAPONS"),
+    ctCmd("autoequip [k/a/p/rp/kf/sh/c/ss]") .. " - pick weapons (k katana, a axe, p pipe, kf knife, sh shovel, c candy cane, ss shortsword). Split with / to rotate: autoequip k/c",
+    ctCmd("autoequip on/off") .. ". " .. ctCmd("equiptime [sec]") .. " - rotate delay. " .. ctCmd("tools") .. " - list what you hold.",
+    "",
+
+    ctHead("TRAINING AND JOBS"),
+    ctCmd("train [burpee/thinkhard/aurafarm/jumpingjack/situps] on/off") .. " - auto train. " .. ctCmd("train on") .. " starts all.",
+    ctCmd("aurafarm [seconds]") .. " - aura farm for a set time.",
+    ctCmd("autowork [carwash/toilet/trash/professor]") .. " - auto job. " .. ctCmd("autobuy [burger/soda]") .. " - auto buy food.",
+    "",
+
+    ctHead("EXTRAS"),
+    ctCmd("tp [player]") .. " - void drop then teleport to them.",
+    ctCmd("dollar [player]") .. " - posts their money in chat.",
+    ctCmd("kick [player] on") .. " / " .. ctCmd("kick off") .. " - repeat hit and void drop on one player.",
+    ctCmd("global attack on/off") .. " - attacks random players one after another.",
+    ctCmd("touch teleport on/off") .. " - tap the world to teleport there. " .. ctCmd("touch button") .. " shows a TT toggle button.",
+    ctCmd("voiddrop button") .. " - shows a VD button for a quick void drop.",
+    ctCmd("give [player]") .. " / " .. ctCmd("ungive [player]") .. " - let someone use your commands from chat (start with a dot: .attack bob).",
+}, "\n")
+
+local function ctHideCmdsGui()
+    if ctCmdsCamConn then
+        pcall(function()
+            ctCmdsCamConn:Disconnect()
+        end)
+        ctCmdsCamConn = nil
+    end
+    if ctCmdsGui then
+        pcall(function()
+            ctCmdsGui:Destroy()
+        end)
+        ctCmdsGui = nil
+    end
+end
+
+local function ctShowCmdsGui()
+    ctHideCmdsGui() -- never stack two copies
+
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "CtCmdsGui"
+    gui.ResetOnSpawn = false
+    gui.IgnoreGuiInset = true
+    gui.DisplayOrder = 1000000
+    gui.Parent = v129()
+    ctCmdsGui = gui
+
+    local card = Instance.new("Frame")
+    card.AnchorPoint = Vector2.new(0.5, 0.5)
+    card.BackgroundColor3 = Color3.fromRGB(18, 18, 20)
+    card.Position = UDim2.new(0.5, 0, 0.5, 0)
+    card.Size = UDim2.new(0, 520, 0, 420)
+    card.Active = true
+    card.Parent = gui
+    Instance.new("UICorner", card).CornerRadius = UDim.new(0, 10)
+    local cardStroke = Instance.new("UIStroke")
+    cardStroke.Color = Color3.fromRGB(70, 70, 76)
+    cardStroke.Thickness = 1
+    cardStroke.Parent = card
+
+    local scale = Instance.new("UIScale")
+    scale.Parent = card
+    local function updateScale()
+        local cam = workspace.CurrentCamera
+        if not cam then
+            return
+        end
+        local vp = cam.ViewportSize
+        local s = math.min(vp.X / 550, vp.Y / 450, 1)
+        if v112.TouchEnabled and not v112.KeyboardEnabled then
+            s = s * 0.85
+        end
+        scale.Scale = math.clamp(s, 0.5, 1)
+    end
+    updateScale()
+    if workspace.CurrentCamera then
+        ctCmdsCamConn = workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+    end
+
+    local header = Instance.new("Frame")
+    header.BackgroundColor3 = Color3.fromRGB(26, 26, 30)
+    header.BorderSizePixel = 0
+    header.Size = UDim2.new(1, 0, 0, 38)
+    header.Parent = card
+    Instance.new("UICorner", header).CornerRadius = UDim.new(0, 10)
+
+    local title = Instance.new("TextLabel")
+    title.BackgroundTransparency = 1
+    title.Position = UDim2.new(0, 12, 0, 0)
+    title.Size = UDim2.new(1, -56, 1, 0)
+    title.Font = Enum.Font.GothamBold
+    title.Text = "cry commands"
+    title.TextColor3 = Color3.fromRGB(235, 235, 240)
+    title.TextSize = 14
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.Parent = header
+
+    local closeBtn = Instance.new("TextButton")
+    closeBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 50)
+    closeBtn.Position = UDim2.new(1, -40, 0.5, -14)
+    closeBtn.Size = UDim2.new(0, 28, 0, 28)
+    closeBtn.Font = Enum.Font.GothamBold
+    closeBtn.Text = "X"
+    closeBtn.TextColor3 = Color3.fromRGB(235, 235, 240)
+    closeBtn.TextSize = 13
+    closeBtn.Parent = header
+    Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
+
+    ctMakeDraggable(header, card)
+
+    local scroll = Instance.new("ScrollingFrame")
+    scroll.BackgroundTransparency = 1
+    scroll.BorderSizePixel = 0
+    scroll.Position = UDim2.new(0, 10, 0, 46)
+    scroll.Size = UDim2.new(1, -20, 1, -56)
+    scroll.Active = true
+    scroll.ScrollingEnabled = true
+    scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+    scroll.AutomaticCanvasSize = Enum.AutomaticSize.None
+    scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+    scroll.ScrollBarThickness = 8
+    scroll.ScrollBarImageColor3 = Color3.fromRGB(120, 120, 130)
+    scroll.ScrollBarImageTransparency = 0
+    scroll.ElasticBehavior = Enum.ElasticBehavior.Never
+    scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always
+    scroll.Parent = card
+
+    local text = Instance.new("TextLabel")
+    text.BackgroundTransparency = 1
+    text.Size = UDim2.new(1, -14, 0, 0)
+    text.AutomaticSize = Enum.AutomaticSize.Y
+    text.Font = Enum.Font.Code
+    text.Text = CT_CMDS_TEXT
+    text.TextColor3 = Color3.fromRGB(205, 205, 212)
+    text.TextSize = 13
+    text.RichText = true
+    text.TextWrapped = true
+    text.TextXAlignment = Enum.TextXAlignment.Left
+    text.TextYAlignment = Enum.TextYAlignment.Top
+    text.Parent = scroll
+
+    -- fixed canvas height that follows the text, so touch drag and mouse wheel both scroll
+    local function fitCanvas()
+        scroll.CanvasSize = UDim2.new(0, 0, 0, text.AbsoluteSize.Y + 16)
+    end
+    text:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitCanvas)
+    task.defer(fitCanvas)
+
+    closeBtn.MouseButton1Click:Connect(ctHideCmdsGui)
+end
+
+do
+    local silentGui = Instance.new("ScreenGui")
+    silentGui.Name = "CtSilentBarGui"
+    silentGui.ResetOnSpawn = false
+    silentGui.IgnoreGuiInset = true
+    silentGui.DisplayOrder = 999997
+    silentGui.Parent = v129()
+    ctSilentGui = silentGui
+
+    local openBtn = Instance.new("TextButton")
+    openBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 32)
+    openBtn.Position = UDim2.new(0, 10, 0.5, 40)
+    openBtn.Size = UDim2.new(0, 44, 0, 32)
+    openBtn.Font = Enum.Font.GothamBold
+    openBtn.Text = "Cmd"
+    openBtn.TextColor3 = Color3.fromRGB(230, 230, 235)
+    openBtn.TextSize = 11
+    openBtn.Active = true
+    openBtn.Parent = silentGui
+    Instance.new("UICorner", openBtn).CornerRadius = UDim.new(0, 8)
+    Instance.new("UIStroke", openBtn).Color = Color3.fromRGB(70, 70, 76)
+
+    local bar = Instance.new("Frame")
+    bar.BackgroundColor3 = Color3.fromRGB(18, 18, 20)
+    bar.Position = UDim2.new(0.5, -150, 0.08, 0)
+    bar.Size = UDim2.new(0, 300, 0, 50)
+    bar.Visible = false
+    bar.Active = true
+    bar.Parent = silentGui
+    Instance.new("UICorner", bar).CornerRadius = UDim.new(0, 8)
+    Instance.new("UIStroke", bar).Color = Color3.fromRGB(70, 70, 76)
+
+    local barScale = Instance.new("UIScale")
+    barScale.Parent = bar
+    do
+        local cam = workspace.CurrentCamera
+        if cam then
+            barScale.Scale = math.clamp(cam.ViewportSize.X / 340, 0.6, 1)
+        end
+    end
+
+    ctMakeDraggable(bar, bar)
+
+    local box = Instance.new("TextBox")
+    box.BackgroundColor3 = Color3.fromRGB(12, 12, 14)
+    box.Position = UDim2.new(0, 8, 0, 8)
+    box.Size = UDim2.new(1, -78, 0, 34)
+    box.Font = Enum.Font.GothamMedium
+    box.PlaceholderText = "command, e.g. attack bob"
+    box.PlaceholderColor3 = Color3.fromRGB(130, 130, 136)
+    box.Text = ""
+    box.TextColor3 = Color3.fromRGB(230, 230, 235)
+    box.TextSize = 13
+    box.ClearTextOnFocus = false
+    box.Parent = bar
+    Instance.new("UICorner", box).CornerRadius = UDim.new(0, 6)
+    local boxPad = Instance.new("UIPadding")
+    boxPad.PaddingLeft = UDim.new(0, 8)
+    boxPad.PaddingRight = UDim.new(0, 8)
+    boxPad.Parent = box
+
+    local cover = nil
+    if v112.TouchEnabled and not v112.KeyboardEnabled then
+        cover = Instance.new("TextButton")
+        cover.BackgroundTransparency = 1
+        cover.Text = ""
+        cover.AutoButtonColor = false
+        cover.Size = UDim2.new(1, 0, 1, 0)
+        cover.ZIndex = box.ZIndex + 2
+        cover.Parent = box
+        cover.Activated:Connect(function()
+            box:CaptureFocus()
+        end)
+    end
+    box.Focused:Connect(function()
+        if cover then
+            cover.Visible = false
+        end
+    end)
+
+    local runBtn = Instance.new("TextButton")
+    runBtn.BackgroundColor3 = Color3.fromRGB(34, 34, 38)
+    runBtn.Position = UDim2.new(1, -62, 0, 8)
+    runBtn.Size = UDim2.new(0, 54, 0, 34)
+    runBtn.Font = Enum.Font.GothamBold
+    runBtn.Text = "Run"
+    runBtn.TextColor3 = Color3.fromRGB(230, 230, 235)
+    runBtn.TextSize = 12
+    runBtn.Parent = bar
+    Instance.new("UICorner", runBtn).CornerRadius = UDim.new(0, 6)
+
+    local function runSilent()
+        local cmdText = box.Text
+        if cmdText == "" then
+            return
+        end
+        box.Text = ""
+        if cover then
+            cover.Visible = true
+        end
+        v1301("cry " .. cmdText, nil)
+    end
+    box.FocusLost:Connect(function(enterPressed)
+        if cover then
+            cover.Visible = true
+        end
+        if enterPressed then
+            runSilent()
+        end
+    end)
+    runBtn.MouseButton1Click:Connect(runSilent)
+
+    openBtn.MouseButton1Click:Connect(function()
+        bar.Visible = not bar.Visible
+    end)
+end
+
+do
+    v248(v127.Chatted:Connect(function(msg)
+        v1301(msg, v127)
+    end))
+
+    local function hookPlayer(plr)
+        if not plr or plr == v127 then
+            return
+        end
+
+        v248(plr.Chatted:Connect(function(msg)
+            if devirt_locals_1.v1284[plr.Name] then
+                local body = msg:match("^%s*%.%s*(%S.*)$")
+                if body then
+                    v1301("cry " .. body, plr)
+                else
+                    v1301(msg, plr)
+                end
+            end
+        end))
+    end
+
+    for _, plr in ipairs(v103:GetPlayers()) do
+        hookPlayer(plr)
+    end
+    v248(v103.PlayerAdded:Connect(hookPlayer))
+
+    v248(v127.CharacterAdded:Connect(function()
+        if v143 then
+            task.wait(0.5)
+            v251()
+        end
+    end))
+
+    task.spawn(function()
+        while v143 do
+            if v150.active and not v149 and not v183 and (tick() - v150.last >= v150.rest) then
+                local target = v150.target
+                local tChar = (target and target.Parent) and target.Character
+                local tHrp = tChar and tChar:FindFirstChild("HumanoidRootPart")
+                local myChar = v127.Character
+                local myHrp = myChar and myChar:FindFirstChild("HumanoidRootPart")
+                local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
+                if tHrp and myHrp and myHum and myHum.Health > 0 and ((myHrp.Position - tHrp.Position).Magnitude <= v150.distance) then
+                    local function runAvoid()
+                        devirt_locals_1.v851()
+                        local newChar = v852(myChar, 10)
+                        if newChar and newChar:FindFirstChild("HumanoidRootPart") then
+                            task.wait(0.3)
+                            local visited = {}
+                            local hops = math.max(1, math.floor(v150.count))
+                            for _ = 1, hops do
+                                if not v143 then
+                                    break
+                                end
+                                local hrpNow = v885()
+                                if not hrpNow then
+                                    break
+                                end
+                                local curTChar = (target and target.Parent) and target.Character
+                                local curTHrp = curTChar and curTChar:FindFirstChild("HumanoidRootPart")
+                                local tPos = curTHrp and curTHrp.Position or nil
+
+                                local candidates = {}
+                                for idx, pt in ipairs(v162) do
+                                    if not visited[idx] and (not tPos or (pt - tPos).Magnitude > v150.distance) then
+                                        table.insert(candidates, idx)
+                                    end
+                                end
+                                if #candidates == 0 then
+                                    local bestDist = -1
+                                    local bestIdx = nil
+                                    for idx, pt in ipairs(v162) do
+                                        if not visited[idx] then
+                                            local d = tPos and (pt - tPos).Magnitude or 0
+                                            if d > bestDist then
+                                                bestDist = d
+                                                bestIdx = idx
+                                            end
+                                        end
+                                    end
+                                    if bestIdx then
+                                        candidates = { bestIdx }
+                                    end
+                                end
+                                if #candidates == 0 then
+                                    break
+                                end
+                                local chosen = candidates[math.random(1, #candidates)]
+                                visited[chosen] = true
+                                hrpNow.CFrame = CFrame.new(v162[chosen])
+                                hrpNow.AssemblyLinearVelocity = Vector3.zero
+                                task.wait(v150.hop)
+                            end
+                        end
+                    end
+                    v149 = true
+                    pcall(runAvoid)
+                    v150.last = tick()
+                    v149 = false
+                end
+            end
+            task.wait(0.03)
+        end
+    end)
+
+      local vu = game:GetService("VirtualUser")
+    v248(v127.Idled:Connect(function()
+        if v143 and devirt_locals_1.afk ~= false then
+            pcall(function()
+                vu:CaptureController()
+                vu:ClickButton2(Vector2.zero)
+            end)
+        end
+    end))
+end
+
+devirt_locals_1.v1488 = function(a61)
+    if not a61 then
+        return nil, nil
+    end
+    local keywords = { "cash", "money", "coin", "dollar", "gold", "bux", "balance", "wallet", "bank", "currency", "credit", "funds", "$" }
+    local function isMoneyName(n)
+        n = tostring(n):lower()
+        for _, kw in ipairs(keywords) do
+            if n:find(kw, 1, true) then
+                return true
+            end
+        end
+        return false
+    end
+    local function readVal(inst)
+        if inst:IsA("IntValue") or inst:IsA("NumberValue") or inst:IsA("StringValue") then
+            return inst.Value
+        end
+        return nil
+    end
+
+    -- 1. leaderstats, money-like name
+    local stats = a61:FindFirstChild("leaderstats")
+    if stats then
+        for _, child in ipairs(stats:GetChildren()) do
+            local v = readVal(child)
+            if v ~= nil and isMoneyName(child.Name) then
+                return v, child.Name
+            end
+        end
+    end
+
+    -- 2. any other value anywhere under the player (Data / Stats folders etc.)
+    local bp = a61:FindFirstChildOfClass("Backpack")
+    local pg = a61:FindFirstChildOfClass("PlayerGui")
+    for _, d in ipairs(a61:GetDescendants()) do
+        if not (bp and d:IsDescendantOf(bp)) and not (pg and d:IsDescendantOf(pg)) then
+            local v = readVal(d)
+            if v ~= nil and isMoneyName(d.Name) then
+                return v, d.Name
+            end
+        end
+    end
+
+    -- 3. attributes on the player or the character
+    for _, holder in ipairs({ a61, a61.Character }) do
+        if holder then
+            for k, v in pairs(holder:GetAttributes()) do
+                if isMoneyName(k) and (type(v) == "number" or type(v) == "string") then
+                    return v, k
+                end
+            end
+        end
+    end
+
+    return nil, nil
+end
+
+-- lists every stat value it can see, so you can tell which one is the money
+devirt_locals_1.statList = function(plr)
+    local out = {}
+    local stats = plr and plr:FindFirstChild("leaderstats")
+    if stats then
+        for _, c in ipairs(stats:GetChildren()) do
+            if c:IsA("ValueBase") then
+                table.insert(out, c.Name .. "=" .. tostring(c.Value))
+            end
+        end
+    end
+    return out
+end
+
+devirt_locals_1.sayChat = function(msg)
+    local ok = pcall(function()
+        local TCS = game:GetService("TextChatService")
+        if TCS.ChatVersion == Enum.ChatVersion.TextChatService then
+            TCS.TextChannels.RBXGeneral:SendAsync(msg)
+        else
+            v105.DefaultChatSystemChatEvents.SayMessageRequest:FireServer(msg, "All")
+        end
+    end)
+    if not ok then
+        v128(msg, 5)
+    end
+end
+
+local v1526 = {
+    carwash = Vector3.new(519, 4.2, 139.1),
+    toilet = Vector3.new(208.2, 4.7, 125),
+    trash = Vector3.new(457.6, 4.2, 513.7),
+    store = Vector3.new(-6, 4.6, -33.1),
+    professor = Vector3.new(-28.8, 4.2, 47.4),
+}
+
+devirt_locals_1.v1527 = 26
+devirt_locals_1.v1528 = 30
+devirt_locals_1.v1529 = 40
+
+local v1530 = nil
+local v1531 = false
+local v1532 = 0
+local v1533 = 0
+local v1534 = false
+local v1535 = false
+local v1536 = false
+local v1537 = "teleport"
+
+devirt_locals_1.v1538 = function()
+    local char = v127.Character
+    return char and char:FindFirstChild("HumanoidRootPart"), char
+end
+
+devirt_locals_1.v1543 = function()
+    if v1531 then
+        return
+    end
+    v1531 = true
+    v1532 = v1532 + 1
+    local gen = v1532
+    task.spawn(function()
+        pcall(v886)
+        if v1532 == gen then
+            v1531 = false
+        end
+    end)
+    task.delay(12, function()
+        if v1531 and v1532 == gen then
+            v1531 = false
+        end
+    end)
+end
+
+devirt_locals_1.v1547 = function(a62)
+    if not a62 then
+        return nil
+    end
+    if a62:IsA("BasePart") then
+        return a62
+    end
+    return a62:FindFirstAncestorWhichIsA("BasePart")
+end
+
+devirt_locals_1.v1551 = function(a63, a64)
+    local inst = a63 and a63.inst
+    if not inst or not inst.Parent then
+        return
+    end
+    pcall(function()
+        if inst:IsA("ProximityPrompt") then
+            inst.HoldDuration = 0
+            inst.RequiresLineOfSight = false
+            inst.MaxActivationDistance = math.max(inst.MaxActivationDistance, 60)
+            if fireproximityprompt then
+                fireproximityprompt(inst)
+            else
+                inst:InputHoldBegin()
+                inst:InputHoldEnd()
+            end
+        elseif inst:IsA("ClickDetector") then
+            if fireclickdetector then
+                fireclickdetector(inst, 100000)
+            end
+        elseif inst:IsA("TouchTransmitter") and firetouchinterest then
+            firetouchinterest(a64, a63.part, 0)
+            firetouchinterest(a64, a63.part, 1)
+        end
+    end)
+end
+
+local v1564 = devirt_locals_1.v1538
+
+devirt_locals_1.v1565 = function(a65)
+    local cur = a65
+    while cur and cur ~= game do
+        if cur:IsA("GuiObject") and not cur.Visible then
+            return false
+        end
+        if cur:IsA("ScreenGui") and not cur.Enabled then
+            return false
+        end
+        cur = cur.Parent
+    end
+    return true
+end
+
+devirt_locals_1.v1574 = function(a66)
+    local hrp, char = v1564()
+    if not hrp or not char then
+        return
+    end
+    pcall(function()
+        char:PivotTo(CFrame.new(a66 + Vector3.new(0, 3, 0)))
+    end)
+    hrp.AssemblyLinearVelocity = Vector3.zero
+    hrp.AssemblyAngularVelocity = Vector3.zero
+end
+
+local v1585 = devirt_locals_1.v1543
+
+do
+    local v1586 = devirt_locals_1.v1565
+
+    local function v1587(a67)
+        local info = tostring(a67.Name)
+        if a67:IsA("ProximityPrompt") then
+            info = info .. " | " .. tostring(a67.ObjectText) .. " | " .. tostring(a67.ActionText)
+        end
+        local p = a67.Parent
+        for _ = 1, 3 do
+            if p and p ~= workspace then
+                info = info .. " | " .. tostring(p.Name)
+                p = p.Parent
+            end
+        end
+        return info
+    end
+
+    local function v1594(a68)
+        local model = a68:FindFirstAncestorOfClass("Model")
+        return model ~= nil and model:FindFirstChildOfClass("Humanoid") ~= nil
+    end
+
+    local function v1600(a69)
+        if a69:IsA("TextLabel") or a69:IsA("TextButton") then
+            local ok, txt = pcall(function()
+                return a69.Text
+            end)
+            if ok and type(txt) == "string" and txt ~= "" then
+                local cleaned = txt:lower():gsub("[’`']", "")
+                if (cleaned:find("work while hunger", 1, true) or cleaned:find("cant work while hunger", 1, true)) and a69.TextTransparency < 0.95 and v1586(a69) then
+                    return true
+                end
+            end
+        end
+        return false
+    end
+
+    local function v1626()
+        local roots = { v127:FindFirstChild("PlayerGui") }
+        pcall(function()
+            table.insert(roots, v129())
+        end)
+        for _, root in ipairs(roots) do
+            if root then
+                for _, desc in ipairs(root:GetDescendants()) do
+                    if v1600(desc) then
+                        return true
+                    end
+                end
+            end
+        end
+        return false
+    end
+
+    local v1638 = v1594
+    local v1639 = devirt_locals_1.v1547
+    local v1640 = v1587
+
+    local function v1641(a70, a71)
+        local results = {}
+        for _, desc in ipairs(workspace:GetDescendants()) do
+            if desc:IsA("ProximityPrompt") or desc:IsA("ClickDetector") or desc:IsA("TouchTransmitter") then
+                local part = v1639(desc.Parent)
+                if part and not v1638(desc) and (part.Position - a70).Magnitude <= a71 then
+                    table.insert(results, { inst = desc, part = part, info = v1640(desc) })
+                end
+            end
+        end
+        return results
+    end
+
+    local v1664 = devirt_locals_1.v1551
+    local v1665 = devirt_locals_1.v1488
+
+    local function v1666(a72)
+        v1282({ type = "stop" })
+        v1535 = false
+        v1536 = false
+        v1534 = false
+        v1530 = a72
+        v1585()
+    end
+
+    v248(v127.CharacterAdded:Connect(function(char)
+        if not v143 then
+            return
+        end
+        v1531 = false
+        v1533 = tick()
+        if not char:WaitForChild("HumanoidRootPart", 5) then
+            return
+        end
+        local dest = nil
+        if v1534 then
+            dest = v1526.professor
+            v1534 = false
+        elseif v1530 then
+            dest = v1526[v1530]
+        elseif v1537 == "teleport" and (v1535 or v1536) then
+            dest = v1526.store
+        end
+        if not dest then
+            return
+        end
+        task.wait(0.3)
+        for _ = 1, 5 do
+            if not v143 then
+                return
+            end
+            devirt_locals_1.v1574(dest)
+            task.wait(0.15)
+        end
+        v1533 = tick()
+    end))
+
+    v248(v108.Heartbeat:Connect(function()
+        if not v143 then
+            return
+        end
+        if v1530 or (v1537 == "teleport" and (v1535 or v1536)) then
+            local _, char = v1564()
+            local hum = char and char:FindFirstChildOfClass("Humanoid")
+            if hum then
+                hum.WalkSpeed = devirt_locals_1.v1527
+            end
+        end
+    end))
+
+    task.spawn(function()
+        local cached = {}
+        local lastHungerCheck = 0
+        local lastScan = 0
+        local lastJob = nil
+        while v143 do
+            if v1530 and not v1531 and v1526[v1530] then
+                local hrp, char = v1564()
+                local hum = char and char:FindFirstChildOfClass("Humanoid")
+                if hrp and hum and hum.Health > 0 then
+                    if lastJob ~= v1530 or (tick() - lastScan > 3) then
+                        cached = v1641(v1526[v1530], devirt_locals_1.v1528)
+                        lastJob = v1530
+                        lastScan = tick()
+                    end
+                    for _, entry in ipairs(cached) do
+                        v1664(entry, hrp)
+                    end
+                    if tick() - lastHungerCheck >= 0.25 then
+                        lastHungerCheck = tick()
+                        if (tick() - v1533 > 3) and v1626() then
+                            v1585()
+                        end
+                    end
+                end
+            end
+            task.wait(0.1)
+        end
+    end)
+
+    task.spawn(function()
+        local cachedStore = {}
+        local lastStoreScan = 0
+        while v143 do
+            if (v1535 or v1536) and not (v1537 == "teleport" and v1531) then
+                local hrp, char = v1564()
+                local hum = char and char:FindFirstChildOfClass("Humanoid")
+                if hrp and hum and hum.Health > 0 then
+                    if tick() - lastStoreScan > 3 then
+                        cachedStore = v1641(v1526.store, devirt_locals_1.v1529)
+                        lastStoreScan = tick()
+                    end
+                    for _, entry in ipairs(cachedStore) do
+                        local infoLower = tostring(entry.info):lower()
+                        local matchBurger = v1535 and infoLower:find("burger", 1, true)
+                        local matchSoda = v1536 and infoLower:find("soda", 1, true)
+                        if matchBurger or matchSoda then
+                            if entry.inst:IsA("ProximityPrompt") then
+                                entry.inst.HoldDuration = 0
+                                entry.inst.MaxActivationDistance = 100000
+                                entry.inst.RequiresLineOfSight = false
+                            end
+                            v1664(entry, hrp)
+                        end
+                    end
+                end
+            end
+            task.wait()
+        end
+    end)
+
+    local v1759 = false
+    local v1760 = 20
+    local v1761 = {
+        "stun",
+        "ragdoll",
+        "knockdown",
+        "knock down",
+        "faint",
+        "dizzy",
+        "getup",
+        "get up",
+        "down_",
+    }
+
+    local function v1762(a74)
+        local anim = a74 and a74:FindFirstChildOfClass("Animator")
+        if not anim then
+            return
+        end
+        for _, track in ipairs(anim:GetPlayingAnimationTracks()) do
+            local name = ((track.Animation and track.Animation.Name) or track.Name or ""):lower()
+            for _, bad in ipairs(v1761) do
+                if name:find(bad, 1, true) then
+                    pcall(function()
+                        track:Stop(0)
+                    end)
+                    break
+                end
+            end
+        end
+    end
+
+    local function v1787(a75, a76)
+        if not a75 then
+            return
+        end
+        pcall(function()
+            if a75.PlatformStand then
+                a75.PlatformStand = false
+            end
+        end)
+        pcall(function()
+            local st = a75:GetState()
+            if st == Enum.HumanoidStateType.Ragdoll or st == Enum.HumanoidStateType.PlatformStanding or st == Enum.HumanoidStateType.Physics or st == Enum.HumanoidStateType.FallingDown then
+                a75:ChangeState(Enum.HumanoidStateType.GettingUp)
+                task.defer(function()
+                    pcall(function()
+                        a75:ChangeState(Enum.HumanoidStateType.Running)
+                    end)
+                end)
+                v1762(a75)
+            end
+        end)
+        if a76 and a76.Anchored then
+            pcall(function()
+                a76.Anchored = false
+            end)
+        end
+    end
+
+    v248(v108.Heartbeat:Connect(function()
+        if not v143 or not v1759 then
+            return
+        end
+        local hrp, char = v1564()
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if hum and hum.Health > 0 then
+            v1787(hum, hrp)
+        end
+    end))
+
+    v248(v127.CharacterAdded:Connect(function(char)
+        task.wait(0.1)
+        local hum = char:FindFirstChildOfClass("Humanoid")
+        if not hum then
+            return
+        end
+        v248(hum.StateChanged:Connect(function(_, newState)
+            if not v1759 then
+                return
+            end
+            if newState == Enum.HumanoidStateType.Ragdoll or newState == Enum.HumanoidStateType.PlatformStanding or newState == Enum.HumanoidStateType.Physics then
+                task.defer(function()
+                    if v1759 then
+                        v1787(hum, char:FindFirstChild("HumanoidRootPart"))
+                    end
+                end)
+            end
+        end))
+    end))
+
+    local function v1842(a80)
+        local hum = a80 and a80:FindFirstChildOfClass("Humanoid")
+        local anim = hum and hum:FindFirstChildOfClass("Animator")
+        if not anim then
+            return false
+        end
+        for _, track in ipairs(anim:GetPlayingAnimationTracks()) do
+            local name = ((track.Animation and track.Animation.Name) or track.Name or ""):lower()
+            if name:find("aura", 1, true) then
+                return true
+            end
+        end
+        return false
+    end
+
+    local v1865 = v1842
+
+    local function v1866(a81)
+        for _, plr in ipairs(v103:GetPlayers()) do
+            if plr ~= v127 then
+                local char = plr.Character
+                local hrp = char and char:FindFirstChild("HumanoidRootPart")
+                if hrp and (hrp.Position - a81).Magnitude <= v1760 and v1865(char) then
+                    return plr
+                end
+            end
+        end
+        return nil
+    end
+
+    local v1885 = v1866
+
+    local function v1886(_, hum, hrp)
+        if not hum then
+            return false
+        end
+        local st = hum:GetState()
+        if st == Enum.HumanoidStateType.Ragdoll or st == Enum.HumanoidStateType.PlatformStanding or hum.PlatformStand or (hrp and hrp.Anchored) then
+            return true
+        end
+        return false
+    end
+
+    task.spawn(function()
+        local lastDrop = 0
+        local ragStart = nil
+        while v143 do
+            local hrp, char = v1564()
+            local hum = char and char:FindFirstChildOfClass("Humanoid")
+            local active = v1759 and hrp and hum and hum.Health > 0 and not v944 and not v149 and v1886(char, hum, hrp) and v1885(hrp.Position)
+            if active then
+                ragStart = ragStart or tick()
+            else
+                ragStart = nil
+            end
+            if ragStart and (tick() - ragStart >= 0.3) and (tick() - lastDrop > 2) then
+                lastDrop = tick()
+                ragStart = nil
+                local savedCf = hrp.CFrame
+                v128("aura farm ragdolled me - void dropping")
+                v944 = true
+                v886()
+                local newHrp = v885()
+                if newHrp then
+                    newHrp.CFrame = savedCf
+                    newHrp.AssemblyLinearVelocity = Vector3.zero
+                end
+                v944 = false
+            end
+            task.wait(0.1)
+        end
+    end)
+
+    ----------------------------------------------------------
+    -- ANTIBOT (attack detection + auto block/unblock + smart push)
+    ----------------------------------------------------------
+    local v1929 = false          -- antibot on/off
+    local v1930 = 14             -- block range for attackers that are mid-swing
+    local AB = {
+        only = nil,              -- nil = everyone, or a single player
+        push = true,
+        pushRange = v946 + 2,    -- keep attackers at least this far away
+        closeRange = 6,          -- anyone this close counts as a threat even without a visible swing
+        blocking = false,
+        setRag = false,
+    }
+    local ABIGN = {
+        [Enum.AnimationPriority.Core] = true,
+        [Enum.AnimationPriority.Idle] = true,
+        [Enum.AnimationPriority.Movement] = true,
+    }
+
+    -- a swing = a playing, non-looping, non-core animation (ignores block anims)
+    local function abAttacking(char)
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        local anim = hum and hum:FindFirstChildOfClass("Animator")
+        if not anim then
+            return false
+        end
+        for _, tr in ipairs(anim:GetPlayingAnimationTracks()) do
+            if not ABIGN[tr.Priority] and not tr.Looped then
+                local nm = ((tr.Animation and tr.Animation.Name) or tr.Name or ""):lower()
+                if not nm:find("block", 1, true) then
+                    return true
+                end
+            end
+        end
+        return false
+    end
+
+    -- players the antibot cares about (skips immune + master accounts)
+    local function abAttackers()
+        local list = {}
+        for _, plr in ipairs(v103:GetPlayers()) do
+            if plr ~= v127 and not v247[plr] and not v1298(plr) and (not AB.only or plr == AB.only) then
+                local char = plr.Character
+                local hrp = char and char:FindFirstChild("HumanoidRootPart")
+                local hum = char and char:FindFirstChildOfClass("Humanoid")
+                if hrp and hum and hum.Health > 0 then
+                    table.insert(list, { plr = plr, char = char, hrp = hrp })
+                end
+            end
+        end
+        return list
+    end
+
+    local function abThreat(myPos)
+        for _, e in ipairs(abAttackers()) do
+            local d = (e.hrp.Position - myPos).Magnitude
+            if d <= AB.closeRange or (d <= v1930 and abAttacking(e.char)) then
+                return true
+            end
+        end
+        return false
+    end
+
+    -- auto block while threatened, unblock shortly after the threat is gone
+    task.spawn(function()
+        local lastThreat = 0
+        while v143 do
+            if v1929 then
+                local hrp = v885()
+                if hrp and abThreat(hrp.Position) then
+                    lastThreat = tick()
+                    AB.blocking = true
+                    if not v187 then
+                        pcall(function()
+                            v105.CombatRemote:FireServer("Block")
+                        end)
+                    end
+                elseif AB.blocking and (tick() - lastThreat) > 0.35 then
+                    AB.blocking = false
+                    if not v187 and not v183 then
+                        for _ = 1, 2 do
+                            pcall(function()
+                                v105.CombatRemote:FireServer("Unblock")
+                            end)
+                        end
+                    end
+                end
+            end
+            task.wait(0.05)
+        end
+    end)
+
+    -- push attackers out of swing range (uses a short velocity prediction)
+    v248(v108.Heartbeat:Connect(function()
+        if not v143 or not v1929 or not AB.push then
+            return
+        end
+        if v944 or v149 or v183 or devirt_locals_1.noEquip then
+            return
+        end
+        if v144 ~= "idle" and v144 ~= "stop" then
+            return
+        end
+        if tick() < (devirt_locals_1.abPauseUntil or 0) then
+            return
+        end
+        local hrp = v885()
+        if not hrp then
+            return
+        end
+        for _, e in ipairs(abAttackers()) do
+            local vel = e.hrp.AssemblyLinearVelocity
+            local lead = Vector3.new(vel.X, 0, vel.Z) * 0.08
+            if lead.Magnitude > 4 then
+                lead = lead.Unit * 4
+            end
+            local diff = hrp.Position - (e.hrp.Position + lead)
+            local flat = Vector3.new(diff.X, 0, diff.Z)
+            local mag = flat.Magnitude
+            if mag < AB.pushRange and (mag < AB.closeRange or abAttacking(e.char)) then
+                local dir = mag > 0.01 and flat.Unit or hrp.CFrame.RightVector
+                hrp.CFrame = hrp.CFrame + dir * (AB.pushRange - mag)
+                hrp.AssemblyLinearVelocity = Vector3.zero
+            end
+        end
+    end))
+
+    local v1994 = {
+        burpee = "Burpee",
+        thinkhard = "ThinkHard",
+        aurafarm = "AuraFarm",
+        jumpingjack = "JumpingJack",
+        situps = "Situps",
+    }
+    local v1995 = 0
+        local v1996 = {
+        shortsword = "ShortSword",
+        sword = "ShortSword",
+        ss = "ShortSword",
+        rustypipe = "RustyPipe",
+        pipe = "RustyPipe",
+        rp = "RustyPipe",
+        p = "RustyPipe",
+        axe = "Axe",
+        a = "Axe",
+        shovel = "Shovel",
+        sh = "Shovel",
+        katana = "Katana",
+        k = "Katana",
+        candycane = "CandyCane",
+        cane = "CandyCane",
+        candy = "CandyCane",
+        c = "CandyCane",
+        knife = "Knife",
+        kf = "Knife",
+    }
+    local v1997 = nil
+
+    local function v1998(a87, a88)
+        v147[a87] = a88
+        if a88 then
+            local hrp = v885()
+            if hrp then
+                v1997 = hrp.Position
+            end
+        end
+    end
+
+    local v2001 = v1996
+
+    local function v2002()
+        for _, vName in pairs(v1994) do
+            if v147[vName] then
+                return true
+            end
+        end
+        return false
+    end
+
+    local v2008 = v1998
+    local v2009 = v2002
+
+    local function v2010()
+        local tcs = game:GetService("TextChatService")
+        if tcs.ChatVersion == Enum.ChatVersion.TextChatService then
+            local cmdObj = Instance.new("TextChatCommand")
+            cmdObj.Name = "CrnCommand"
+            cmdObj.PrimaryAlias = "/cry"
+            cmdObj.Parent = tcs:FindFirstChild("TextChatCommands") or tcs
+            cmdObj.Triggered:Connect(function(textSource, unfilteredText)
+                local sender = (textSource and textSource.UserId) and v103:GetPlayerByUserId(textSource.UserId) or nil
+                local cleanText = tostring(unfilteredText or ""):gsub("^/", "")
+                v1301(cleanText, sender)
+            end)
+        end
+    end
+
+    task.spawn(function()
+        local handlingDeath = false
+        while v143 do
+            local char = v127.Character
+            local hum = char and char:FindFirstChildOfClass("Humanoid")
+            if v2009() and hum and hum.Health <= 0 and not handlingDeath then
+                handlingDeath = true
+                task.spawn(function()
+                    v886()
+                    if v1997 then
+                        local hrp = v885()
+                        if hrp then
+                            hrp.CFrame = CFrame.new(v1997 + Vector3.new(0, 3, 0))
+                            hrp.AssemblyLinearVelocity = Vector3.zero
+                        end
+                    end
+                    handlingDeath = false
+                end)
+            elseif not hum or hum.Health > 0 then
+                handlingDeath = false
+            end
+            task.wait(0.2)
+        end
+    end)
+
+    v1283 = function(a91, a92)
+        local argStr = tostring(a92 or "")
+
+        if a91 == "hunt" then
+            return devirt_locals_1.huntCmd(argStr)
+        end
+
+        if a91 == "stopall" then
+    devirt_locals_1.bringToken = (devirt_locals_1.bringToken or 0) + 1
+    devirt_locals_1.noEquip = false
+    devirt_locals_1.remoteDoneChar = nil
+    devirt_locals_1.remoteDoneWeapon = nil
+            v1530 = nil
+            v1535 = false
+            v1536 = false
+            v1534 = false
+            for _, vName in pairs(v1994) do
+                v147[vName] = false
+            end
+            v1090 = false
+            v1091 = v1091 + 1
+            v1043 = false
+            v1044 = v1044 + 1
+            v947 = false
+            v850 = v850 + 1
+            v1219(false)
+            v230 = false
+            return true
+        end
+
+        if a91 == "train" then
+            local sub = argStr
+            local state = true
+            if sub:sub(-4) == " off" then
+                state = false
+                sub = sub:sub(1, -5)
+            elseif sub:sub(-3) == " on" then
+                sub = sub:sub(1, -4)
+            end
+            if sub == "on" or sub == "off" then
+                for _, vName in pairs(v1994) do
+                    v2008(vName, sub == "on")
+                end
+                return true
+            end
+            local key = sub:gsub("%s", "")
+            if v1994[key] then
+                v2008(v1994[key], state)
+            end
+            return true
+        end
+
+        if a91 == "autoequip" then
+            local key = argStr:gsub("%s", "")
+            if key == "off" then
+                v194 = false
+            elseif key == "on" then
+                v194 = true
+                v251()
+            else
+                local list = {}
+                for part in key:gmatch("[^/,]+") do
+                    local w = v2001[part]
+                    if w and not table.find(list, w) then
+                        table.insert(list, w)
+                    end
+                end
+                if #list > 0 then
+                    v195 = list
+                    v196 = 1
+                    devirt_locals_1.equipSwitchAt = tick() + devirt_locals_1.equipTime
+                    v194 = true
+                    v251()
+                    v128("autoequip: " .. table.concat(list, " / "))
+                end
+            end
+            return true
+        end
+
+        if a91 == "tools" then
+            local names = {}
+            local c = v127.Character
+            if c then
+                for _, t in ipairs(c:GetChildren()) do
+                    if t:IsA("Tool") then
+                        table.insert(names, "HAND: " .. t.Name)
+                    end
+                end
+            end
+            local bp = v127:FindFirstChildOfClass("Backpack")
+            if bp then
+                for _, t in ipairs(bp:GetChildren()) do
+                    if t:IsA("Tool") then
+                        table.insert(names, "BAG: " .. t.Name)
+                    end
+                end
+            end
+            v128(#names > 0 and table.concat(names, " | ") or "no tools", 6)
+            return true
+        end
+
+                if a91 == "equiptime" then
+            local n = tonumber(argStr)
+            if n then
+                devirt_locals_1.equipTime = math.clamp(n, 1, 300)
+                devirt_locals_1.equipSwitchAt = tick() + devirt_locals_1.equipTime
+                v128("equip time: " .. devirt_locals_1.equipTime .. "s per weapon")
+            end
+            return true
+        end
+
+        if a91 == "bring" then
+            if argStr:gsub("%s", "") == "off" then
+                                devirt_locals_1.bringToken = (devirt_locals_1.bringToken or 0) + 1
+                devirt_locals_1.noEquip = false
+                v944 = false
+                v1282({ type = "idle" })
+                v188 = true
+                v128("bring cancelled")
+                return true
+            end
+            local n1, n2 = argStr:match("^(.-)%s+to%s+(.+)$")
+            local p1 = n1 and v250(n1)
+            local p2 = n2 and v250(n2)
+            if not p1 or not p2 or p1 == p2 or p1 == v127 then
+                v128("usage: bring <player1> to <player2>")
+                return true
+            end
+
+            devirt_locals_1.bringToken = (devirt_locals_1.bringToken or 0) + 1
+            local my = devirt_locals_1.bringToken
+            devirt_locals_1.noEquip = false
+            local function alive()
+                return v143 and devirt_locals_1.bringToken == my
+            end
+            local function hum(p)
+                local c = p and p.Parent and p.Character
+                return c and c:FindFirstChildOfClass("Humanoid")
+            end
+            local function root(p)
+                local c = p and p.Parent and p.Character
+                return c and c:FindFirstChild("HumanoidRootPart")
+            end
+            local function abort(msg)
+                if devirt_locals_1.bringToken == my then
+                    v944 = false
+                    v1282({ type = "idle" })
+                end
+                devirt_locals_1.noEquip = false
+                v188 = true
+v128("bring: " .. msg)
+            end
+            local function carry()
+                pcall(function()
+                    v105.CombatRemote:FireServer("Carry")
+                end)
+            end
+            local function carried()
+                local c = p1.Character
+                return c ~= nil and c:HasTag("BeingCarried")
+            end
+
+            task.spawn(function()
+                v128("bring: spiral attacking " .. p1.Name)
+            -- spiral does the first void drop + tp to the target by itself
+            v1282({ type = "spiral", target = p1 })
+
+            -- 1. spiral attack until p1 is under 2 HP
+                local t0 = tick()
+                while alive() do
+                    local h = hum(p1)
+                    if not h then
+                        return abort(p1.Name .. " left")
+                    end
+                    if h.Health <= 0 then
+                        return abort(p1.Name .. " died before the carry")
+                    end
+                    if h.Health < 2 then
+    break
+end
+                    if tick() - t0 > 90 then
+                        return abort("timed out waiting for low HP")
+                    end
+                    task.wait(0.1)
+                end
+                if not alive() then
+                    return
+                end
+
+-- helper: same position normal attack mode uses
+local function snapTo(plr)
+    local tHrp, myHrp = root(plr), v885()
+    if not tHrp then
+        return false
+    end
+    if myHrp then
+        myHrp.CFrame = CFrame.new(v453(tHrp) + v466(tHrp), tHrp.Position)
+        myHrp.AssemblyLinearVelocity = Vector3.zero
+    end
+    return true
+end
+
+local DROP_HEIGHT = 5 -- studs above player2 when dropping (change this)
+local function snapAbove(plr, h)
+    local tHrp, myHrp = root(plr), v885()
+    if not tHrp then
+        return false
+    end
+    if myHrp then
+        myHrp.CFrame = CFrame.new(tHrp.Position + Vector3.new(0, h, 0))
+        myHrp.AssemblyLinearVelocity = Vector3.zero
+    end
+    return true
+end
+
+-- 2. stop attacking, wait for the spiral's own drop to finish, then void drop exactly once
+v1282({ type = "stop" })
+do
+    local w0 = tick()
+    while v944 and (tick() - w0) < 6 do
+        task.wait(0.05)
+    end
+end
+if not alive() then
+    return
+end
+v944 = true
+v886()
+v944 = false
+if not alive() then
+    return
+end
+
+-- 3. tp right back to player1 and carry (Carry is a TOGGLE, so press once and wait for it to register)
+devirt_locals_1.noEquip = true
+local got = false
+for _ = 1, 8 do
+    if not alive() then
+        return
+    end
+    local h = hum(p1)
+    if not h or h.Health <= 0 or not root(p1) then
+        return abort(p1.Name .. " is gone or dead")
+    end
+    snapTo(p1)
+    carry()
+    -- give the server up to 0.6s to mark them as carried before pressing again
+    local w = tick()
+    while tick() - w < 0.6 do
+        snapTo(p1)
+        if carried() then
+            got = true
+            break
+        end
+        task.wait(0.03)
+    end
+    if got then
+        break
+    end
+end
+if not got then
+    return abort("couldn't pick up " .. p1.Name)
+end
+
+-- 4. tp to p2, hold position for a moment, then drop
+local BRING_HOLD = 0.2 -- seconds to wait on player2 before dropping (change this)
+v128("bring: carrying " .. p1.Name .. " to " .. p2.Name)
+local t0 = tick()
+local lastCarry = tick()
+while tick() - t0 < BRING_HOLD do
+    if not alive() then
+        return
+    end
+    if not snapTo(p2) then
+        return abort(p2.Name .. " left")
+    end
+    if not carried() and tick() - lastCarry > 0.7 then
+        lastCarry = tick()
+        snapTo(p1)
+        carry()
+        task.wait(0.2)
+    end
+    task.wait()
+end
+
+-- drop: go above player2, wait 0.1s, THEN noclip OFF (and solid right away)
+snapAbove(p2, DROP_HEIGHT)
+task.wait(0.1)
+if not alive() then
+    return
+end
+v188 = false
+do
+    local myChar = v127.Character
+    if myChar then
+        for _, part in ipairs(myChar:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = true
+            end
+        end
+    end
+end
+
+-- retry the drop until player1 is no longer being carried
+for _ = 1, 6 do    if not alive() then
+        return
+    end
+    snapAbove(p2, DROP_HEIGHT)
+    if not carried() then
+        break
+    end
+    carry()
+    task.wait(0.15)
+end
+
+-- 5. after the drop: void drop exactly once, then auto "cry tp <player2>"
+v188 = true -- noclip back on
+devirt_locals_1.noEquip = false
+v1282({ type = "idle" })
+if not alive() then
+    return
+end
+
+v944 = true
+v886() -- the one void drop
+if alive() then
+    -- same teleport the "cry tp" command does, onto player2
+    local tHrp, myHrp = root(p2), v885()
+    if tHrp and myHrp then
+        myHrp.CFrame = CFrame.new(tHrp.Position + v466(tHrp), tHrp.Position)
+        myHrp.AssemblyLinearVelocity = Vector3.zero
+    end
+end
+v944 = false
+v128("bring: delivered " .. p1.Name .. " to " .. p2.Name)            end)
+            return true
+        end
+
+        if a91 == "autowork" or a91 == "work" then
+            local sub = argStr:gsub("%s", "")
+            if sub:find("toilet", 1, true) or sub:find("unclog", 1, true) then
+                v1666("toilet")
+            elseif sub:find("car", 1, true) or sub:find("wash", 1, true) then
+                v1666("carwash")
+            elseif sub:find("trash", 1, true) then
+                v1666("trash")
+            elseif sub:find("prof", 1, true) then
+                v1282({ type = "stop" })
+                v1530 = nil
+                v1535 = false
+                v1536 = false
+                v1534 = true
+                v1585()
+            else
+                v1530 = nil
+            end
+            return true
+        end
+
+        if a91 == "autobuy" then
+            local item = argStr:gsub("%s", "")
+            if item ~= "burger" and item ~= "soda" then
+                return true
+            end
+            local wasActive = v1535 or v1536
+            if item == "burger" then
+                v1535 = true
+            else
+                v1536 = true
+            end
+            if not wasActive then
+                v1282({ type = "stop" })
+                v1530 = nil
+                v1534 = false
+                v1585()
+            end
+            return true
+        end
+
+        if a91 == "aurafarm" then
+            local secs = tonumber(argStr)
+            if secs and secs > 0 then
+                v1995 = v1995 + 1
+                local gen = v1995
+                v2008("AuraFarm", true)
+                task.delay(secs, function()
+                    if v1995 == gen then
+                        v147.AuraFarm = false
+                    end
+                end)
+            end
+            return true
+        end
+
+        if a91 == "antiaura" then
+            if argStr == "on" then
+                v1759 = true
+            elseif argStr == "off" then
+                v1759 = false
+            end
+            return true
+        end
+
+        if a91 == "antibot" then
+            local s = argStr:lower():match("^%s*(.-)%s*$")
+
+            local function setAntibot(on, only)
+                v1929 = on
+                AB.only = on and only or nil
+                if on then
+                    if not v1759 then
+                        v1759 = true
+                        AB.setRag = true
+                    end
+                else
+                    if AB.setRag then
+                        v1759 = false
+                        AB.setRag = false
+                    end
+                    if AB.blocking then
+                        AB.blocking = false
+                        if not v187 then
+                            pcall(function()
+                                v105.CombatRemote:FireServer("Unblock")
+                            end)
+                        end
+                    end
+                end
+            end
+
+            local rangeN = s:match("^range%s+(%S+)$")
+            local pushS = s:match("^push%s+(%a+)$")
+
+            if rangeN then
+                local n = tonumber(rangeN)
+                if n then
+                    AB.pushRange = math.clamp(n, 4, 40)
+                    v128("antibot push range: " .. AB.pushRange)
+                end
+            elseif pushS then
+                AB.push = (pushS == "on")
+                v128("antibot push " .. (AB.push and "on" or "off"))
+            elseif s == "" or s == "on" then
+                setAntibot(true, nil)
+                v128("antibot on (everyone): auto block/unblock + anti-ragdoll + push")
+            elseif s == "off" then
+                setAntibot(false)
+                v128("antibot off")
+            else
+                local name = s:match("^(.-)%s+on$")
+                local state = "on"
+                if not name then
+                    name = s:match("^(.-)%s+off$")
+                    if name then
+                        state = "off"
+                    end
+                end
+                name = name or s
+                local plr = v250(name)
+                if not plr or plr == v127 then
+                    v128("antibot: couldn't find that player")
+                elseif state == "on" then
+                    setAntibot(true, plr)
+                    v128("antibot on (only " .. plr.Name .. ")")
+                else
+                    setAntibot(false)
+                    v128("antibot off")
+                end
+            end
+            return true
+        end
+
+        if a91 == "countersink" then
+            if argStr == "on" then
+                v451 = true
+                v128("countersink on: ignoring a target's faked/sunk height")
+            elseif argStr == "off" then
+                v451 = false
+                v128("countersink off")
+            end
+            return true
+        end
+
+        if a91 == "dollar" then
+            local plr = v250(argStr)
+            if not plr then
+                v128("couldn't find that player")
+                return true
+            end
+            local val, statName = v1665(plr)
+            if val ~= nil then
+                local shown = tostring(val)
+                local n = tonumber((shown:gsub("[^%d%.%-]", "")))
+                if n then
+                    -- round to 2 decimals so 279905.04000000004 becomes 279905.04
+                    local fixed = string.format("%.2f", n)
+                    fixed = fixed:gsub("%.00$", ""):gsub("(%.%d)0$", "%1")
+                    local sign, whole, frac = fixed:match("^(%-?)(%d+)(%.?%d*)$")
+                    whole = whole:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
+                    shown = "$" .. sign .. whole .. frac
+                end
+                local nm = plr.DisplayName
+                if #nm > 16 then
+                    nm = nm:sub(1, 16)
+                end
+                devirt_locals_1.sayChat("💰 " .. nm .. ": " .. shown)
+            else
+                local list = devirt_locals_1.statList(plr)
+                if #list > 0 then
+                    v128("no money stat for " .. plr.Name .. ". stats: " .. table.concat(list, ", "), 8)
+                else
+                    v128("no stats found for " .. plr.Name .. " (money may be stored server-side)", 6)
+                end
+            end
+            return true
+        end
+
+        if a91 == "touch" then
+            local subCmd, subArg = argStr:match("^(%S*)%s*(.-)$")
+            if subCmd == "teleport" then
+                if subArg == "on" then
+                    v1219(true)
+                elseif subArg == "off" then
+                    v1219(false)
+                end
+            elseif subCmd == "button" then
+                devirt_locals_1.v1265()
+            end
+            return true
+        end
+
+        if a91 == "teleport" or a91 == "tp" then
+            local plr = v250(argStr)
+            local tChar = plr and plr.Character
+            if tChar then
+                task.spawn(function()
+                    v944 = true
+                    v886()
+                    local myHrp = v885()
+                    local tHrp = tChar:FindFirstChild("HumanoidRootPart")
+                    if myHrp and tHrp then
+                        myHrp.CFrame = CFrame.new(tHrp.Position + v466(tHrp), tHrp.Position)
+                        myHrp.AssemblyLinearVelocity = Vector3.zero
+                    end
+                    v944 = false
+                end)
+            end
+            return true
+        end
+
+        if a91 == "voiddrop" then
+            if argStr:gsub("%s", "") == "button" then
+                devirt_locals_1.v1267()
+            end
+            return true
+        end
+
+        if a91 == "global" then
+            local subCmd, subArg = argStr:match("^(%S*)%s*(.-)$")
+            if subCmd == "attack" then
+                if subArg == "on" then
+                    v1282({ type = "stop" })
+                    v1091 = v1091 + 1
+                    v1090 = true
+                    devirt_locals_1.v1155()
+                elseif subArg == "off" then
+                    v1090 = false
+                    v1091 = v1091 + 1
+                end
+            end
+            return true
+        end
+
+        if a91 == "kick" then
+            if argStr == "off" then
+                v1043 = false
+                v1044 = v1044 + 1
+                v993 = nil
+            else
+                local plr = v250(argStr)
+                if plr then
+                    v1282({ type = "stop" })
+                    v993 = plr
+                    v1043 = true
+                    devirt_locals_1.v1089()
+                end
+            end
+            return true
+        end
+
+        if a91 ~= "cmds" then
+            return false
+        end
+
+        print("===== GEN COMMANDS =====")
+        print("Target: attack / voikill / orbit / spiral / immune / unimmune / avoid <player>")
+        print("Multi:  attack/voikill/orbit/spiral name1, name2, name3 - M2+5xM1+void drop then next, looping")
+        print("Plain:  idle / stop / reset / unavoid / break / leave / rejoin (rj) (masters only)")
+        print("Bring:   bring <player1> to <player2> | bring off")
+        print("Hunt:    hunt add/remove <name> | list | clear | on/off | type <attack/voikill/orbit/spiral> | switch <sec> | wait <sec> | hop on/off")
+        print("Numbers: height voidtime hitdelay orbitspeed orbitheight orbitangle spiralrange spiralyrange spiralnear movestep predictfactor hitboxsize tpwalkspeed gripretry griprange avoiddist avoidcount avoidhop avoidrest <n>")
+        print("Toggles: m1 m2 block noclip predict hitbox tpwalk grip followengine <on/off>")
+        print("Equip:   autoequip k/a/p/rp/kf/sh/c/ss (katana/axe/pipe/knife/shovel/cane/sword, split with /) | autoequip on/off | equiptime <seconds>")
+        print("Train:   train burpee/thinkhard/aurafarm/jumpingjack/situps <on/off> | train on/off")
+        print("Work:    autowork carwash/toilet/trash/professor | autobuy burger/soda")
+        print("Extra:   aurafarm <seconds> | antiaura on/off | touch teleport on/off | teleport <player>")
+        print("Extra:   voiddrop button | touch button | touch teleport on/off | global attack on/off | give/ungive <player>")
+        print("Extra:   antibot <player> on/off (anti-ragdoll + fake-fall dodge, not a real death) | glidemax/glidemin <n>")
+        print("Extra:   antibot on/off (keeps attackers past swing range + auto-block + anti-ragdoll + inflated hitbox) | countersink on/off")
+        print("Extra:   kick <player> on (M2 -> void drop -> M2 -> void drop..., repeats fast) | kick off")
+        print("Extra:   dollar <player> (shows their currency)")
+        print("=========================")
+        v128("Command list printed to the console (F9)", 4)
+        ctShowCmdsGui()
+        return true
+    end
+
+    ----------------------------------------------------------
+    -- HUNT (commands only)
+    ----------------------------------------------------------
+    local H = {
+        names = {}, typ = "voikill", switchSecs = 20, waitSecs = 30,
+        hop = false, enabled = false, token = 0, hopping = false,
+        file = "CryHunt.json", visitedFile = "CryHuntVisited.json", visited = {},
+        loader = "", -- optional: put your loadstring(...) text here so Cry reloads after a hop
+    }
+    devirt_locals_1.hunt = H
+    local HS = game:GetService("HttpService")
+
+    function H.save()
+        pcall(function()
+            if writefile then
+                writefile(H.file, HS:JSONEncode({
+                    names = H.names, typ = H.typ, switchSecs = H.switchSecs,
+                    waitSecs = H.waitSecs, hop = H.hop, resume = H.enabled,
+                }))
+            end
+        end)
+    end
+
+    function H.load()
+        pcall(function()
+            if isfile and readfile and isfile(H.file) then
+                local d = HS:JSONDecode(readfile(H.file))
+                if type(d.names) == "table" then H.names = d.names end
+                if type(d.typ) == "string" then H.typ = d.typ end
+                if type(d.switchSecs) == "number" then H.switchSecs = d.switchSecs end
+                if type(d.waitSecs) == "number" then H.waitSecs = d.waitSecs end
+                if type(d.hop) == "boolean" then H.hop = d.hop end
+                H.resume = d.resume == true
+            end
+            if isfile and readfile and isfile(H.visitedFile) then
+                local v = HS:JSONDecode(readfile(H.visitedFile))
+                if type(v) == "table" then H.visited = v end
+            end
+        end)
+    end
+
+    function H.markVisited(id)
+        if not id or id == "" or table.find(H.visited, id) then return end
+        table.insert(H.visited, id)
+        while #H.visited > 40 do table.remove(H.visited, 1) end
+        pcall(function()
+            if writefile then writefile(H.visitedFile, HS:JSONEncode(H.visited)) end
+        end)
+    end
+
+    function H.listStr()
+        return #H.names > 0 and table.concat(H.names, ", ") or "empty"
+    end
+
+    function H.findOnline(n)
+        for _, p in ipairs(v103:GetPlayers()) do
+            if p ~= v127 and p.Name:lower() == n then
+                return p
+            end
+        end
+        return nil
+    end
+
+    function H.serverHop()
+        if H.hopping then return end
+        H.hopping = true
+        H.markVisited(game.JobId)
+        if H.loader ~= "" then
+            local q = queue_on_teleport or (syn and syn.queue_on_teleport) or (fluxus and fluxus.queue_on_teleport)
+            if q then pcall(q, H.loader) end
+        end
+        task.spawn(function()
+            local TS = game:GetService("TeleportService")
+            local fresh, fallback, cursor = {}, {}, ""
+            for _ = 1, 3 do
+                local url = "https://games.roblox.com/v1/games/" .. game.PlaceId .. "/servers/Public?sortOrder=Asc&limit=100"
+                if cursor ~= "" then url = url .. "&cursor=" .. cursor end
+                local ok, res = pcall(function() return HS:JSONDecode(game:HttpGet(url)) end)
+                if not (ok and type(res) == "table" and type(res.data) == "table") then break end
+                for _, s in ipairs(res.data) do
+                    if s.id ~= game.JobId and s.playing and s.maxPlayers and s.playing < s.maxPlayers - 1 then
+                        table.insert(fallback, s.id)
+                        if not table.find(H.visited, s.id) then table.insert(fresh, s.id) end
+                    end
+                end
+                cursor = res.nextPageCursor or ""
+                if #fresh >= 10 or cursor == "" then break end
+            end
+            local pool = (#fresh > 0) and fresh or fallback
+            local hrp = v885()
+            if hrp then hrp.Anchored = true end
+            if #pool > 0 then
+                local pick = pool[math.random(#pool)]
+                H.markVisited(pick)
+                pcall(function() TS:TeleportToPlaceInstance(game.PlaceId, pick, v127) end)
+            else
+                pcall(function() TS:Teleport(game.PlaceId, v127) end)
+            end
+            task.delay(8, function()
+                local h = v885()
+                if h then h.Anchored = false end
+                H.hopping = false
+            end)
+        end)
+    end
+
+    pcall(function()
+        game:GetService("TeleportService").TeleportInitFailed:Connect(function(plr)
+            if plr ~= v127 then return end
+            H.hopping = false
+            local h = v885()
+            if h then h.Anchored = false end
+        end)
+    end)
+
+    function H.stop()
+        local was = H.enabled
+        H.enabled = false
+        H.token = H.token + 1
+        H.save()
+        if was then v1282({ type = "idle" }) end
+    end
+
+    function H.start()
+        if #H.names == 0 then
+            v128("hunt: list is empty (hunt add <name>)")
+            return
+        end
+        H.enabled = true
+        H.token = H.token + 1
+        local my = H.token
+        H.save()
+        task.spawn(function()
+            local idx, missing = 0, nil
+            local function active() return v143 and H.enabled and H.token == my end
+            while active() do
+                local target = nil
+                for _ = 1, #H.names do
+                    idx = idx % #H.names + 1
+                    local p = H.findOnline(H.names[idx])
+                    if p and not v247[p] then
+                        target = p
+                        break
+                    end
+                end
+                if not target then
+                    missing = missing or os.clock()
+                    if v144 ~= "idle" then v1282({ type = "idle" }) end
+                    if H.hop and (os.clock() - missing) >= H.waitSecs then
+                        H.serverHop()
+                        task.wait(15)
+                        missing = os.clock()
+                    else
+                        task.wait(1)
+                    end
+                else
+                    missing = nil
+                    if not (v144 == H.typ and v145 == target) then
+                        v1282({ type = H.typ, target = target })
+                    end
+                    local t0 = os.clock()
+                    while active() and target.Parent == v103 and (os.clock() - t0) < H.switchSecs do
+                        task.wait(0.25)
+                    end
+                end
+            end
+        end)
+    end
+
+    devirt_locals_1.huntCmd = function(arg)
+        local sub, rest = arg:match("^(%S*)%s*(.-)$")
+        if sub == "add" then
+            for part in rest:gmatch("[^,]+") do
+                local t = part:match("^%s*(.-)%s*$")
+                if t ~= "" then
+                    local f = v250(t)
+                    local n = (f and f ~= v127) and f.Name:lower() or t
+                    if not table.find(H.names, n) then table.insert(H.names, n) end
+                end
+            end
+            H.save()
+            v128("hunt list: " .. H.listStr())
+        elseif sub == "remove" or sub == "rem" then
+            local q = rest:lower()
+            for i = #H.names, 1, -1 do
+                if H.names[i]:find(q, 1, true) then table.remove(H.names, i) end
+            end
+            H.save()
+            v128("hunt list: " .. H.listStr())
+        elseif sub == "clear" then
+            H.stop()
+            table.clear(H.names)
+            H.save()
+            v128("hunt list cleared")
+        elseif sub == "list" then
+            v128("hunt: " .. H.listStr() .. " | " .. H.typ .. " | " .. (H.enabled and "ON" or "OFF") .. " | hop " .. (H.hop and "on" or "off"), 6)
+        elseif sub == "on" or sub == "start" then
+            H.start()
+            v128("hunt on (" .. H.typ .. ")")
+        elseif sub == "off" or sub == "stop" then
+            H.stop()
+            v128("hunt off")
+        elseif sub == "type" then
+            local t = rest:gsub("%s", "")
+            if t == "attack" or t == "voikill" or t == "orbit" or t == "spiral" then
+                H.typ = t
+                H.save()
+                v128("hunt type: " .. t)
+            else
+                v128("hunt type: attack / voikill / orbit / spiral")
+            end
+        elseif sub == "switch" then
+            local n = tonumber(rest)
+            if n then H.switchSecs = math.clamp(n, 3, 600) H.save() v128("hunt switch every " .. H.switchSecs .. "s") end
+        elseif sub == "wait" then
+            local n = tonumber(rest)
+            if n then H.waitSecs = math.clamp(n, 5, 600) H.save() v128("hunt waits " .. H.waitSecs .. "s before hopping") end
+        elseif sub == "hop" then
+            if rest == "on" or rest == "off" then
+                H.hop = rest == "on"
+                H.save()
+                v128("hunt hop " .. rest)
+            end
+        else
+            v128("hunt add/remove/clear/list/on/off/type/switch/wait/hop", 6)
+        end
+        return true
+    end
+
+    H.load()
+    if H.resume and H.hop and #H.names > 0 then
+        task.delay(4, H.start)
+    end
+
+    pcall(v2010)
+end
+
+--------------------------------------------------------------
+-- custom emote: cry jr  (auto-loads on one account, survives reset, off on bring)
+--------------------------------------------------------------
+do
+    -- PUT YOUR EMOTE ID HERE (catalog/asset id)
+local DEFAULT_EMOTE_ID = "97164262994588"
+local AUTO_USERNAME = "ydklivvy"
+local SAVE_FILE = "CryEmote.txt"
+
+    local E = { anim = nil, on = false, speed = 1, track = nil, animator = nil }
+
+    local function resolveId(id)
+        local result = "rbxassetid://" .. id
+        pcall(function()
+            for _, obj in ipairs(game:GetObjects(result)) do
+                local a = obj:IsA("Animation") and obj or obj:FindFirstChildWhichIsA("Animation", true)
+                if a and a.AnimationId ~= "" then
+                    result = a.AnimationId
+                    break
+                end
+            end
+        end)
+        return result
+    end
+
+    local function stopEmote()
+        E.on = false
+        if E.track then
+            pcall(function() E.track:Stop(0.1) end)
+        end
+        E.track = nil
+        E.animator = nil
+    end
+
+    local function ensure()
+        local char = v127.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        local animator = hum and hum:FindFirstChildOfClass("Animator")
+        if not animator or hum.Health <= 0 or not E.anim then
+            return
+        end
+        -- new character after a reset = new animator, so reload the track
+        if E.animator ~= animator or not E.track then
+            if E.track then
+                pcall(function() E.track:Stop(0) end)
+            end
+            E.animator = animator
+            local a = Instance.new("Animation")
+            a.AnimationId = E.anim
+            local ok, tr = pcall(function() return animator:LoadAnimation(a) end)
+            if not ok or not tr then
+                E.track = nil
+                return
+            end
+            tr.Priority = Enum.AnimationPriority.Action4
+            tr.Looped = true
+            E.track = tr
+        end
+        if not E.track.IsPlaying then
+            E.track:Play(0.1, 100, E.speed)
+        end
+    end
+
+    v248(v108.Heartbeat:Connect(function()
+        if v143 and E.on then
+            pcall(ensure)
+        end
+    end))
+
+    local function saveId(id)
+        pcall(function()
+            if writefile then writefile(SAVE_FILE, id) end
+        end)
+    end
+
+    local oldHandler = v1283
+    v1283 = function(cmd, rest)
+        -- bring turns the emote off automatically, then bring runs as normal
+        if cmd == "bring" and E.on then
+            stopEmote()
+            v128("emote off (bring)")
+        end
+
+        if cmd == "jr" then
+            local sub, val = tostring(rest or ""):match("^(%S*)%s*(.-)$")
+            if sub == "off" then
+                stopEmote()
+                v128("emote off")
+            elseif sub == "speed" then
+                local n = tonumber(val)
+                if n then
+                    E.speed = n
+                    if E.track then
+                        pcall(function() E.track:AdjustSpeed(n) end)
+                    end
+                    v128("emote speed: " .. n)
+                end
+            elseif sub:match("^%d+$") then
+                stopEmote()
+                saveId(sub)
+                E.anim = resolveId(sub)
+                E.on = true
+                v128("emote on: " .. E.anim)
+            else
+                if E.on then
+                    stopEmote()
+                    v128("emote off")
+                elseif E.anim then
+                    E.on = true
+                    v128("emote on")
+                else
+                    v128("set it first: cry jr <emote id>")
+                end
+            end
+            return true
+        end
+        return oldHandler and oldHandler(cmd, rest)
+    end
+
+    -- auto-start on ydklivvy only
+    if v127.Name:lower() == AUTO_USERNAME then
+        task.spawn(function()
+            E.anim = resolveId(DEFAULT_EMOTE_ID)
+            E.on = true
+        end)
+    end
+end
+
+--------------------------------------------------------------
+-- cry j on/off | cry j on <name> [front/back]  (J emote + follow)
+--------------------------------------------------------------
+do
+local J = { on = false, track = nil, animator = nil, followName = nil, followPlr = nil, side = "back", gen = 0, dist = 2 }
+
+    local function killTrack()
+        if J.track then
+            pcall(function() J.track:Stop(0) end)
+            J.track = nil
+        end
+        J.animator = nil
+    end
+
+    local function stopJ()
+        J.gen = J.gen + 1
+        J.on = false
+        J.followName = nil
+        J.followPlr = nil
+        J.side = "back"
+        killTrack()
+    end
+
+    -- keeps the emote playing (reloads after resets, high priority over attack anims)
+    local function ensureJ()
+        local char = v127.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if not hum or hum.Health <= 0 then
+            return
+        end
+
+        local animator = hum:FindFirstChildOfClass("Animator") or hum
+        local r15 = hum.RigType == Enum.HumanoidRigType.R15
+        local limit = r15 and 0.7 or 0.65
+
+        if J.animator ~= animator or not J.track then
+            killTrack()
+            J.animator = animator
+            local anim = Instance.new("Animation")
+            anim.AnimationId = r15 and "rbxassetid://698251653" or "rbxassetid://72042024"
+            local ok, tr = pcall(function()
+                return animator:LoadAnimation(anim)
+            end)
+            if not ok or not tr then
+                J.track = nil
+                return
+            end
+            tr.Priority = Enum.AnimationPriority.Action4
+            tr.Looped = true
+            J.track = tr
+        end
+
+        if not J.track.IsPlaying then
+            J.track:Play(0.1, 100, limit)
+        end
+        if J.track.TimePosition >= limit then
+            J.track.TimePosition = 0.6
+        end
+    end
+
+    -- instantly puts you at the follow spot next to the followed player
+    local function snapJ()
+        if not J.followName then
+            return
+        end
+
+    devirt_locals_1.jSnap = function()
+        if not (J.on and J.followName) then
+            return false
+        end
+        snapJ()
+        return true
+    end
+
+        local plr = J.followPlr
+        if not plr or not plr.Parent then
+            plr = v250(J.followName)
+            J.followPlr = plr
+        end
+        local tChar = plr and plr.Character
+        local tHrp = tChar and tChar:FindFirstChild("HumanoidRootPart")
+        local myHrp = v885()
+        if tHrp and myHrp then
+            if J.side == "front" then
+                local pos = (tHrp.CFrame * CFrame.new(0, 0, -J.dist)).Position + devirt_locals_1.predOff(tHrp)
+                myHrp.CFrame = CFrame.lookAt(pos, Vector3.new(tHrp.Position.X, pos.Y, tHrp.Position.Z) + devirt_locals_1.predOff(tHrp) * Vector3.new(1, 0, 1))
+            else
+                local pos = (tHrp.CFrame * CFrame.new(0, 0, J.dist)).Position + devirt_locals_1.predOff(tHrp)
+                myHrp.CFrame = CFrame.lookAt(pos, pos + tHrp.CFrame.LookVector)
+            end
+            myHrp.AssemblyLinearVelocity = Vector3.zero
+        end
+    end
+
+    v248(v108.Heartbeat:Connect(function()
+        if not v143 or not J.on then
+            return
+        end
+
+        pcall(ensureJ)
+
+        if J.followName then
+            local plr = J.followPlr
+            if not plr or not plr.Parent then
+                plr = v250(J.followName)
+                J.followPlr = plr
+            end
+
+            -- pause only while the main engine is actually attacking / void dropping / avoiding
+            -- ("stop" counts as idle)
+            if (v144 ~= "idle" and v144 ~= "stop") or v944 or v149 then
+                return
+            end
+            devirt_locals_1.abPauseUntil = tick() + 0.25
+
+            local tChar = plr and plr.Character
+            local tHrp = tChar and tChar:FindFirstChild("HumanoidRootPart")
+            local myHrp = v885()
+            if tHrp and myHrp then
+                if J.side == "front" then
+                    -- 2 studs in front of the player, always facing them
+                    local pos = (tHrp.CFrame * CFrame.new(0, 0, -J.dist)).Position + devirt_locals_1.predOff(tHrp)
+                    myHrp.CFrame = CFrame.lookAt(pos, Vector3.new(tHrp.Position.X, pos.Y, tHrp.Position.Z) + devirt_locals_1.predOff(tHrp) * Vector3.new(1, 0, 1))
+                else
+                    -- 2 studs behind the player, facing the same way they do
+                   local pos = (tHrp.CFrame * CFrame.new(0, 0, J.dist)).Position + devirt_locals_1.predOff(tHrp)
+                    myHrp.CFrame = CFrame.lookAt(pos, pos + tHrp.CFrame.LookVector)
+                end
+                myHrp.AssemblyLinearVelocity = Vector3.zero
+            end
+        end
+    end))
+
+    -- plain "cry j on" turns off on respawn; follow mode survives respawns
+    v248(v127.CharacterAdded:Connect(function(char)
+        if J.on and not J.followName then
+            stopJ()
+            return
+        end
+        if J.on and J.followName then
+            task.spawn(function()
+                if char:WaitForChild("HumanoidRootPart", 5) then
+                    snapJ()
+                end
+            end)
+        end
+    end))
+    local oldHandlerJ = v1283
+    v1283 = function(cmd, rest)
+        if cmd == "jd" then
+            local n = tonumber(tostring(rest or ""):match("^%s*(%S+)"))
+            if n then
+                J.dist = math.clamp(n, 0, 100)
+                v128("j distance: " .. J.dist)
+            else
+                v128("j distance: " .. J.dist .. " (use: cry jd <number>)")
+            end
+            return true
+        end
+        if cmd == "j" then
+            local sub, name = tostring(rest or ""):match("^(%S*)%s*(.-)%s*$")
+            if sub == "off" then
+                stopJ()
+                v128("j off")
+            elseif sub == "on" then
+                if name ~= "" then
+                    -- optional preset at the end: front / back (default back)
+                    local side = "back"
+                    local base, preset = name:match("^(.-)%s+(%a+)$")
+                    if preset == "front" or preset == "back" then
+                        side = preset
+                        name = base
+                    end
+
+                    local plr = v250(name)
+                    if not plr or plr == v127 then
+                        v128("j: couldn't find that player")
+                        return true
+                    end
+
+                    stopJ()
+                    J.followName = plr.Name:lower()
+                    J.followPlr = plr
+                    J.side = side
+                    J.on = true
+                    v128("j on: following " .. plr.Name .. " (" .. side .. ")")
+
+                     -- void drop loop (like spiral): drop, follow briefly, drop again, repeat
+                    local myGen = J.gen
+                    task.spawn(function()
+                        while v143 and J.on and J.gen == myGen do
+                            if v144 ~= "idle" and v144 ~= "stop" then
+                                -- another mode (attack/spiral/etc) owns the void drops right now
+                                task.wait(0.2)
+                            else
+                                -- if another routine is mid void drop, wait for it to finish
+                                local t0 = tick()
+                                while v944 and (tick() - t0) < 5 do
+                                    task.wait(0.05)
+                                end
+                                if not v143 or not J.on or J.gen ~= myGen then
+                                    return
+                                end
+
+                                v944 = true
+                                pcall(v886)
+				snapJ()
+                                v944 = false
+
+                                                              -- follow for 3-4 seconds on the new character before the next drop
+                                local waitStart = tick()
+                                local followTime = 3 + math.random()
+                                while J.on and J.gen == myGen and (tick() - waitStart) < followTime do
+                                    task.wait(0.05)
+                                end
+                            end
+                        end
+                    end)
+                else
+                    stopJ()
+                    J.on = true
+                    v128("j on")
+                end
+            else
+                -- plain "cry j" toggles
+                if J.on then
+                    stopJ()
+                    v128("j off")
+                else
+                    J.on = true
+                    v128("j on")
+                end
+            end
+            return true
+        end
+        return oldHandlerJ and oldHandlerJ(cmd, rest)
+    end
+end
+
+--------------------------------------------------------------
+-- cry follow <player> [s/side | b/back | f/front] | cry unfollow
+-- cry h <number> (height) | cry d <number> (distance)
+--------------------------------------------------------------
+do
+    local FOLLOW = { plr = nil, name = nil, side = "back", gen = 0, height = 0, dist = 3, fbDist = 3, sideZ = 0 }
+    local SIDE_MAP = {
+        s = "side", side = "side",
+        b = "back", back = "back",
+        f = "front", front = "front",
+    }
+
+    local function getFollowPlr()
+        local plr = FOLLOW.plr
+        if not plr or not plr.Parent then
+            plr = FOLLOW.name and v250(FOLLOW.name) or nil
+            FOLLOW.plr = plr
+        end
+        return plr
+    end
+
+    local function followCFrame(tHrp)
+        local x, z = 0, 0
+        if FOLLOW.side == "front" then
+            z = -FOLLOW.fbDist - FOLLOW.sideZ
+        elseif FOLLOW.side == "side" then
+            x = FOLLOW.dist
+            z = -FOLLOW.sideZ -- + = in front of the target, - = behind it
+        else
+            z = FOLLOW.fbDist - FOLLOW.sideZ
+        end
+        local pred = devirt_locals_1.predOff(tHrp)
+        local pos = (tHrp.CFrame * CFrame.new(x, 0, z)).Position + Vector3.new(0, FOLLOW.height, 0) + pred
+        if FOLLOW.side == "side" then
+            -- shoulder to shoulder: face the same way the target faces
+            return CFrame.lookAt(pos, pos + tHrp.CFrame.LookVector)
+        end
+        local look = Vector3.new(tHrp.Position.X + pred.X, pos.Y, tHrp.Position.Z + pred.Z)
+        if (look - pos).Magnitude < 0.01 then
+            return CFrame.new(pos)
+        end
+        return CFrame.lookAt(pos, look)
+    end
+
+    local function snapFollow()
+        local plr = getFollowPlr()
+        local tChar = plr and plr.Character
+        local tHrp = tChar and tChar:FindFirstChild("HumanoidRootPart")
+        local myHrp = v885()
+        if tHrp and myHrp then
+            myHrp.CFrame = followCFrame(tHrp)
+            myHrp.AssemblyLinearVelocity = Vector3.zero
+        end
+    end
+
+    devirt_locals_1.followSnap = function()
+        if not FOLLOW.name then
+            return false
+        end
+        snapFollow()
+        return true
+    end
+
+    local function stopFollow()
+        FOLLOW.gen = FOLLOW.gen + 1
+        FOLLOW.plr = nil
+        FOLLOW.name = nil
+    end
+
+    local function startFollow(target, side)
+        stopFollow()
+        FOLLOW.plr = target
+        FOLLOW.name = target.Name:lower()
+        FOLLOW.side = side or "back"
+        local myGen = FOLLOW.gen
+
+        -- void drop loop: drop, follow ~3-4s, drop again, repeat
+        task.spawn(function()
+            while v143 and FOLLOW.gen == myGen and FOLLOW.name do
+                if v144 ~= "idle" and v144 ~= "stop" then
+                    task.wait(0.2) -- another mode owns the drops right now
+                else
+                    local t0 = tick()
+                    while v944 and (tick() - t0) < 5 do
+                        task.wait(0.05)
+                    end
+                    if not v143 or FOLLOW.gen ~= myGen then
+                        return
+                    end
+
+                    v944 = true
+                    pcall(v886)
+                    snapFollow()
+                    v944 = false
+
+                    local waitStart = tick()
+                    local followTime = 3 + math.random()
+                    while FOLLOW.gen == myGen and (tick() - waitStart) < followTime do
+                        task.wait(0.05)
+                    end
+                end
+            end
+        end)
+    end
+
+    local oldHandlerF = v1283
+    v1283 = function(cmd, rest)
+        if cmd == "follow" or cmd == "control" then
+            rest = tostring(rest or "")
+            local name, side = rest, "back"
+            local base, sd = rest:match("^(.-)%s+(%a+)$")
+            if sd and SIDE_MAP[sd] then
+                name = base
+                side = SIDE_MAP[sd]
+            end
+            local target = v250(name)
+            if target and target ~= v127 then
+                startFollow(target, side)
+                v128("following " .. target.DisplayName .. " (" .. side .. ")")
+            else
+                v128("follow: couldn't find that player")
+            end
+            return true
+        end
+        if cmd == "unfollow" then
+            stopFollow()
+            v128("unfollowed")
+            return true
+        end
+        if cmd == "h" then
+            local n = tonumber(tostring(rest or ""):match("^%s*(%S+)"))
+            if n then
+                FOLLOW.height = math.clamp(n, -100, 100)
+                v128("follow height: " .. FOLLOW.height)
+            else
+                v128("follow height: " .. FOLLOW.height .. " (use: cry h <number>)")
+            end
+            return true
+        end
+        if cmd == "d" then
+            local n = tonumber(tostring(rest or ""):match("^%s*(%S+)"))
+            if n then
+                FOLLOW.dist = math.clamp(n, -100, 100)
+                v128("follow distance: " .. FOLLOW.dist)
+            else
+                v128("follow distance: " .. FOLLOW.dist .. " (use: cry d <number>)")
+            end
+            return true
+        end
+        if cmd == "df" then
+            local n = tonumber(tostring(rest or ""):match("^%s*(%S+)"))
+            if n then
+                FOLLOW.sideZ = math.clamp(n, -100, 100)
+                v128("follow forward/back offset: " .. FOLLOW.sideZ .. " (+ front, - back)")
+            else
+                v128("follow forward/back offset: " .. FOLLOW.sideZ .. " (use: cry df <number>, + front, - back)")
+            end
+            return true
+        end
+        if cmd == "stopall" then
+            -- "cry stop" also ends follow
+            stopFollow()
+        end
+        return oldHandlerF and oldHandlerF(cmd, rest)
+    end
+
+    v248(v108.Heartbeat:Connect(function()
+        if not v143 or not FOLLOW.name then
+            return
+        end
+        -- only while idle (pauses during attack / void drop / avoid)
+        if (v144 ~= "idle" and v144 ~= "stop") or v944 or v149 then
+            return
+        end
+        devirt_locals_1.abPauseUntil = tick() + 0.25
+        local plr = getFollowPlr()
+        local tChar = plr and plr.Character
+        local tHrp = tChar and tChar:FindFirstChild("HumanoidRootPart")
+        local myHrp = v885()
+        if tHrp and myHrp then
+            myHrp.AssemblyLinearVelocity = Vector3.zero
+            myHrp.CFrame = followCFrame(tHrp)
+        end
+    end))
+end
+
+--------------------------------------------------------------
+-- cry od <name1>,<name2>,...  (OD: own movement + own attack)
+-- cry od off | cry odrate/odnear/odfar/odvel/odcps/odsecs <n>
+--------------------------------------------------------------
+do
+    local OD = {
+        active = false, token = 0, names = {}, current = nil,
+        rate = 60,   -- position jumps per second (capped by your FPS)
+        near = 1.5,  -- closest strike distance
+        far = 5,     -- farthest flash distance
+        vel = 150,   -- random velocity jitter (0 = off)
+        cps = 40,    -- attack bursts per second (each burst = M1, M1, M2)
+        secs = 8,    -- seconds on each target before switching (only with 2+ names)
+        timer = 0,
+        offset = Vector3.new(2, 0, 0),
+    }
+
+    local function odChar(plr)
+        local c = plr and plr.Parent and plr.Character
+        local h = c and c:FindFirstChildOfClass("Humanoid")
+        local r = c and c:FindFirstChild("HumanoidRootPart")
+        if h and r and h.Health > 0 then
+            return h, r
+        end
+        return nil, nil
+    end
+
+    local function odStop()
+        OD.token = OD.token + 1
+        OD.active = false
+        OD.current = nil
+    end
+    devirt_locals_1.odStop = odStop
+
+    devirt_locals_1.odSnap = function()
+        if not OD.active or not OD.current then
+            return false
+        end
+        local _, tHrp = odChar(OD.current)
+        local myHrp = v885()
+        if not tHrp or not myHrp then
+            return false
+        end
+        myHrp.CFrame = CFrame.lookAt(tHrp.Position + OD.offset, tHrp.Position)
+        myHrp.AssemblyLinearVelocity = Vector3.zero
+        return true
+    end
+
+    -- MOVEMENT: random strike / flash positions around the target
+    v248(v108.Heartbeat:Connect(function(dt)
+        if not v143 or not OD.active then
+            return
+        end
+        -- another mode took over (attack / spiral / hunt...), so OD steps aside
+        if v144 ~= "idle" and v144 ~= "stop" then
+            odStop()
+            return
+        end
+        if v944 or v149 then
+            return
+        end
+        local _, tHrp = odChar(OD.current)
+        local myHrp = v885()
+        if not tHrp or not myHrp then
+            return
+        end
+        devirt_locals_1.abPauseUntil = tick() + 0.25 -- keeps antibot push from fighting OD
+
+        OD.timer = OD.timer + dt
+        if OD.timer >= 1 / math.clamp(OD.rate, 1, 240) then
+            OD.timer = 0
+            local v = Vector3.new(math.random() * 2 - 1, math.random() * 2 - 1, math.random() * 2 - 1)
+            if v.Magnitude < 0.05 then
+                v = Vector3.new(1, 0, 0)
+            end
+            local dist
+            if math.random() < 0.35 then
+                dist = OD.near -- point-blank strike
+            else
+                dist = OD.near + math.random() * math.max(OD.far - OD.near, 0)
+            end
+            OD.offset = v.Unit * dist
+        end
+
+        local tv = tHrp.AssemblyLinearVelocity
+        local lead = Vector3.new(tv.X, 0, tv.Z) * 0.1
+        if lead.Magnitude > 3 then
+            lead = lead.Unit * 3
+        end
+        local center = tHrp.Position + lead
+        myHrp.CFrame = CFrame.lookAt(center + OD.offset, center)
+        if OD.vel > 0 then
+            myHrp.AssemblyLinearVelocity = Vector3.new(math.random() * 2 - 1, math.random() * 2 - 1, math.random() * 2 - 1) * OD.vel
+        else
+            myHrp.AssemblyLinearVelocity = Vector3.zero
+        end
+    end))
+
+    -- ATTACK: budgeted combo bursts (M1, M1, M2) while close to the current target
+    task.spawn(function()
+        local budget = 0
+        while v143 do
+            local dt = v108.Heartbeat:Wait()
+            local myHrp = v885()
+            local myChar = v127.Character
+            local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
+            local _, tHrp = odChar(OD.current)
+            local ready = OD.active and not v944 and not v149
+                and myHrp and myHum and myHum.Health > 0 and tHrp
+                and (myHrp.Position - tHrp.Position).Magnitude <= 15
+            if ready then
+                budget = math.min(budget + OD.cps * dt, 6)
+                local r = v105:FindFirstChild("CombatRemote")
+                if r then
+                    while budget >= 1 do
+                        budget = budget - 1
+                        pcall(r.FireServer, r, "M2")
+                        pcall(r.FireServer, r, "M1")
+                        pcall(r.FireServer, r, "M1")
+                    end
+                end
+            else
+                budget = 0
+            end
+        end
+    end)
+
+      -- void drop (same routine the other modes use); movement + attack pause while v944 is set
+    local function odDrop(my)
+        local t0 = tick()
+        while v944 and (tick() - t0) < 5 do
+            task.wait(0.05)
+        end
+        if not v143 or OD.token ~= my then
+            return
+        end
+        v944 = true
+        pcall(v886)
+        v944 = false
+    end
+
+    -- TARGET CYCLING: rotates through the list, skips dead/missing/immune players
+    local function odStart(names)
+        odStop()
+        v1282({ type = "idle" })
+        OD.names = names
+        OD.active = true
+        local my = OD.token
+        task.spawn(function()
+            local idx = 0
+            while v143 and OD.token == my do
+                local pick, n = nil, #OD.names
+                for off = 1, n do
+                    local i = (idx + off - 1) % n + 1
+                    local p = v250(OD.names[i])
+                    if p and p ~= v127 and not v247[p] and odChar(p) then
+                        pick, idx = p, i
+                        break
+                    end
+                end
+                if not pick then
+                    OD.current = nil
+                    task.wait(0.5)
+                else
+                    OD.current = pick
+                    v251()
+                    odDrop(my) -- void drop on every new target
+                    local t0 = tick()
+                    local lastDrop = tick()
+                    while v143 and OD.token == my do
+                        task.wait(0.15)
+                        local h = odChar(pick)
+                        if not h or (n > 1 and tick() - t0 >= OD.secs) then
+                            break
+                        end
+                        -- repeat the void drop while attacking, like spiral/voikill
+                        if tick() - lastDrop >= math.max(v889, 1) then
+                            odDrop(my)
+                            lastDrop = tick()
+                        end
+                    end
+                end
+            end
+        end)
+    end
+
+    local NUMS = {
+        odrate = { "rate", 1, 240 },
+        odnear = { "near", 0.5, 20 },
+        odfar = { "far", 1, 30 },
+        odvel = { "vel", 0, 1000 },
+        odcps = { "cps", 1, 150 },
+        odsecs = { "secs", 2, 120 },
+    }
+
+    local oldHandlerOD = v1283
+    v1283 = function(cmd, rest)
+        rest = tostring(rest or "")
+        if cmd == "od" then
+            local s = rest:match("^%s*(.-)%s*$")
+            if s == "off" or s == "stop" then
+                odStop()
+                v128("od off")
+                return true
+            end
+            local rv = tonumber(s:match("^r%s+(%S+)$"))
+            if rv then
+                OD.far = math.clamp(rv, 1, 30)
+                if OD.near > OD.far then
+                    OD.near = OD.far
+                end
+                v128("od radius: " .. OD.far)
+                return true
+            end
+            local names, found = {}, 0
+            for part in s:gmatch("[^,]+") do
+                local t = part:match("^%s*(.-)%s*$")
+                if t ~= "" then
+                    table.insert(names, t)
+                    local p = v250(t)
+                    if p and p ~= v127 then
+                        found = found + 1
+                    end
+                end
+            end
+            if #names == 0 then
+                v128("usage: od <name1>,<name2>,...  |  od off")
+            elseif found == 0 then
+                v128("od: couldn't find any of those players")
+            else
+                odStart(names)
+                v128("od on: " .. table.concat(names, ", "))
+            end
+            return true
+        end
+        local d = NUMS[cmd]
+        if d then
+            local n = tonumber(rest:match("^%s*(%S+)"))
+            if n then
+                OD[d[1]] = math.clamp(n, d[2], d[3])
+                v128(cmd .. ": " .. OD[d[1]])
+            else
+                v128(cmd .. ": " .. OD[d[1]] .. " (use: cry " .. cmd .. " <number>)")
+            end
+            return true
+        end
+        if cmd == "stopall" then
+            odStop() -- "cry stop" also ends OD
+        end
+        return oldHandlerOD and oldHandlerOD(cmd, rest)
+    end
+end
+
+do
+    local oldAfk = v1283
+    v1283 = function(cmd, rest)
+        if cmd == "afk" then
+            local s = tostring(rest or ""):match("^%s*(.-)%s*$")
+            if s == "on" then
+                devirt_locals_1.afk = true
+            elseif s == "off" then
+                devirt_locals_1.afk = false
+            else
+                devirt_locals_1.afk = (devirt_locals_1.afk == false)
+            end
+            v128("anti afk " .. (devirt_locals_1.afk ~= false and "on" or "off"))
+            return true
+        end
+        return oldAfk and oldAfk(cmd, rest)
+    end
+end
+
+--------------------------------------------------------------
+-- instant CFrame teleport the moment you respawn
+-- (void drop / reset / death), onto whatever you're targeting
+--------------------------------------------------------------
+do
+    local function snapMain()
+        if v144 == "idle" or v144 == "stop" or not v145 then
+            return false
+        end
+        local tHrp = devirt_locals_1.v956()
+        local myHrp = v885()
+        if not tHrp or not myHrp then
+            return false
+        end
+        myHrp.CFrame = CFrame.new(v453(tHrp) + v466(tHrp), tHrp.Position)
+        myHrp.AssemblyLinearVelocity = Vector3.zero
+        return true
+    end
+
+    local function snapAny()
+        if snapMain() then
+            return true
+        end
+        local d = devirt_locals_1
+        if d.odSnap and d.odSnap() then
+            return true
+        end
+        if d.followSnap and d.followSnap() then
+            return true
+        end
+        if d.jSnap and d.jSnap() then
+            return true
+        end
+        return false
+    end
+
+    v248(v127.CharacterAdded:Connect(function(char)
+        if not v143 then
+            return
+        end
+        if not char:WaitForChild("HumanoidRootPart", 5) then
+            return
+        end
+        -- re-snap for ~8 frames so the game's own spawn placement can't pull you back
+        for _ = 1, 8 do
+            if not v143 or v127.Character ~= char then
+                return
+            end
+            if not snapAny() then
+                return
+            end
+            v108.Heartbeat:Wait()
+        end
+    end))
+end
+
+--------------------------------------------------------------
+-- ANGELS: ErenHere_123 controls bebebe10521 (angel1) and teslibiwi2013 (angel2)
+-- angel1 <cmd> | angel2 <cmd> | angels <cmd>  (same commands as cry)
+-- "<prefix> idle" = follow ErenHere_123 + auto emote
+-- works through chat AND a hidden relay (for accounts that can't see his chat)
+--------------------------------------------------------------
+do
+    local BOSS = "erenhere_123"
+    local ANGEL1 = "bebebe10521"
+    local ANGEL2 = "teslibiwi2013"
+
+    -- shared secret channel: use the SAME long random string on every account,
+    -- and don't share it with anyone
+    local RELAY_TOPIC = "Zr5Nw8Lq-3HdVt64mXcKe9PyBs2"
+    local RELAY_ON = true
+
+    local me = v127.Name:lower()
+    local ANGEL_CFG = {
+        [ANGEL1] = { d = 4,  df = -4, emote = "79104774239415" },
+        [ANGEL2] = { d = -4, df = -4, emote = "135690805996838" },
+    }
+    local BOSS_EMOTE = "126554736054036"
+local SIGNALS = { stop = "507770677", reset = "507770818" } -- idle wave removed
+
+    devirt_locals_1.angelDefaultEmote = ANGEL_CFG[me] and ANGEL_CFG[me].emote or nil
+
+    local isAngel1 = (me == ANGEL1)
+    local isAngel2 = (me == ANGEL2)
+    local isBoss = (me == BOSS)
+
+    -- boss gets "give" on both angel accounts
+    if isAngel1 or isAngel2 then
+        for _, plr in ipairs(v103:GetPlayers()) do
+            if plr.Name:lower() == BOSS then
+                devirt_locals_1.v1284[plr.Name] = true
+            end
+        end
+        v248(v103.PlayerAdded:Connect(function(plr)
+            if plr.Name:lower() == BOSS then
+                devirt_locals_1.v1284[plr.Name] = true
+            end
+        end))
+    end
+
+    local function getBossPlayer()
+        for _, plr in ipairs(v103:GetPlayers()) do
+            if plr.Name:lower() == BOSS then
+                return plr
+            end
+        end
+        return nil
+    end
+
+    local function angelIdle(cfg)
+        if not getBossPlayer() then
+            v128("angel: boss not in server")
+            return
+        end
+        v1301("cry idle", nil)
+        v1301("cry d " .. cfg.d, nil)
+        v1301("cry df " .. cfg.df, nil)
+        v1301("cry follow " .. BOSS .. " s", nil)
+        v1301("cry jr " .. cfg.emote, nil)
+    end
+
+    local function parseAngel(msg)
+        if type(msg) ~= "string" then
+            return nil
+        end
+        local m = msg:lower():match("^%s*[/%.]?%s*(.-)%s*$")
+        local prefix, rest = m:match("^(angel[12s])%s+(.+)$")
+        return prefix, rest
+    end
+
+    -- runs one angel command (same result whether it came from chat or the relay)
+    local lastKey, lastT = nil, 0
+        local ANGEL_ACTIONS = {
+        attack = true, loopkill = true, voikill = true, orbit = true, voikillorbit = true,
+        spiral = true, voikillspiral = true, od = true, kick = true, global = true,
+        follow = true, control = true, bring = true, hunt = true, idle = true,
+        tp = true, teleport = true, j = true,
+    }
+    local function runAngel(prefix, rest, sender)
+        local key = prefix .. " " .. rest
+        if key == lastKey and (tick() - lastT) < 4 then
+            return -- same command arriving from chat + relay
+        end
+        lastKey, lastT = key, tick()
+
+        -- ErenHere_123's own client: "angels idle" -> emote on himself
+        if isBoss and prefix == "angels" and rest == "idle" then
+            v1301("cry jr " .. BOSS_EMOTE, nil)
+            return
+        end
+
+        local cfg = nil
+        if isAngel1 and (prefix == "angel1" or prefix == "angels") then
+            cfg = ANGEL_CFG[ANGEL1]
+        elseif isAngel2 and (prefix == "angel2" or prefix == "angels") then
+            cfg = ANGEL_CFG[ANGEL2]
+        end
+        if not cfg then
+            return
+        end
+
+        local first = rest:match("^(%S+)")
+        local isAction = first and ANGEL_ACTIONS[first]
+            and not (first == "spiral" and rest:match("^spiral%s+s%s+%S+$"))
+        if isAction then
+            v1301("cry stop", nil) -- kill whatever cry was doing first
+        end
+        if rest == "idle" then
+            angelIdle(cfg)
+        else
+            v1301("cry " .. rest, sender)
+        end
+    end
+
+    ----------------------------------------------------------
+    -- chat path (works for accounts that can see his chat)
+    ----------------------------------------------------------
+    local function hookBoss(plr)
+        if plr and plr ~= v127 and plr.Name:lower() == BOSS then
+            v248(plr.Chatted:Connect(function(msg)
+                local prefix, rest = parseAngel(msg)
+                if prefix then
+                    runAngel(prefix, rest, plr)
+                end
+            end))
+        end
+    end
+    for _, plr in ipairs(v103:GetPlayers()) do
+        hookBoss(plr)
+    end
+    v248(v103.PlayerAdded:Connect(hookBoss))
+
+    ----------------------------------------------------------
+    -- relay path (ntfy.sh, no chat needed)
+    ----------------------------------------------------------
+    local httpReq = request or http_request or (syn and syn.request) or (fluxus and fluxus.request)
+local okGet = pcall(function()
+    return game:HttpGet("https://ntfy.sh/" .. RELAY_TOPIC .. "/json?poll=1&since=all")
+end)
+v128("relay: send=" .. tostring(httpReq ~= nil) .. " ws=" .. tostring(WebSocket ~= nil) .. " httpget=" .. tostring(okGet), 10)
+
+    local function relaySend(text)
+        if not RELAY_ON or not httpReq then
+            return
+        end
+        task.spawn(function()
+            pcall(httpReq, {
+                Url = "https://ntfy.sh/" .. RELAY_TOPIC,
+                Method = "POST",
+                Body = text,
+            })
+        end)
+    end
+
+    local function signalSend(cmd)
+        local id = SIGNALS[cmd]
+        if not id then
+            return
+        end
+        local char = v127.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        local animator = hum and hum:FindFirstChildOfClass("Animator")
+        if not animator then
+            return
+        end
+        local a = Instance.new("Animation")
+        a.AnimationId = "rbxassetid://" .. id
+        local ok, tr = pcall(function()
+            return animator:LoadAnimation(a)
+        end)
+        if ok and tr then
+            tr.Priority = Enum.AnimationPriority.Action4
+            tr:Play(0.1, 100, 1)
+            task.delay(1.5, function()
+                pcall(function()
+                    tr:Stop(0.1)
+                end)
+            end)
+        end
+    end
+
+    -- boss: his own chat is also sent through the relay
+    if isBoss then
+        v248(v127.Chatted:Connect(function(msg)
+            local prefix, rest = parseAngel(msg)
+            if prefix then
+                runAngel(prefix, rest, nil)
+                relaySend(prefix .. " " .. rest)
+                signalSend(rest)
+            end
+        end))
+    end
+
+    -- angels: listen on the relay
+    if (isAngel1 or isAngel2) and RELAY_ON then
+        local HS = game:GetService("HttpService")
+        local BLOCKED = { give = true, ungive = true, ["break"] = true, leave = true, rejoin = true, rj = true }
+        local lastId = nil
+        local wsAlive = false
+
+        local function onRelayText(text)
+            local prefix, rest = parseAngel(text)
+	v128("relay got: " .. tostring(text), 4)
+            if not prefix then
+                return
+            end
+            local first = rest:match("^(%S+)")
+            if first and BLOCKED[first] then
+                return -- never allowed over the relay
+            end
+            runAngel(prefix, rest, nil)
+        end
+
+        local function onJson(raw)
+            local ok, d = pcall(function()
+                return HS:JSONDecode(raw)
+            end)
+            if ok and type(d) == "table" and d.event == "message" and type(d.message) == "string" then
+                lastId = d.id or lastId
+                onRelayText(d.message)
+            end
+        end
+
+        -- 1) websocket (instant) if the executor has it
+        if WebSocket and WebSocket.connect then
+            local ok, ws = pcall(function()
+                return WebSocket.connect("wss://ntfy.sh/" .. RELAY_TOPIC .. "/ws")
+            end)
+            if ok and ws then
+                wsAlive = true
+                pcall(function()
+                    ws.OnMessage:Connect(onJson)
+                end)
+                pcall(function()
+                    ws.OnClose:Connect(function()
+                        wsAlive = false
+                    end)
+                end)
+            end
+        end
+
+        -- 2) polling fallback (also takes over if the websocket closes)
+        local since = tostring(os.time())
+        task.spawn(function()
+            while v143 do
+                if not wsAlive then
+                    local ok, body = pcall(function()
+                        return game:HttpGet("https://ntfy.sh/" .. RELAY_TOPIC .. "/json?poll=1&since=" .. since)
+                    end)
+                    if ok and type(body) == "string" then
+                        for line in body:gmatch("[^\r\n]+") do
+                            onJson(line)
+                        end
+                        if lastId then
+                            since = lastId
+                        end
+                    end
+                end
+                task.wait(2)
+            end
+        end)
+    end
+
+if isAngel1 or isAngel2 then
+    local seen = setmetatable({}, { __mode = "k" })
+    task.spawn(function()
+        while v143 do
+            local boss = getBossPlayer()
+            local hum = boss and boss.Character and boss.Character:FindFirstChildOfClass("Humanoid")
+            local animator = hum and hum:FindFirstChildOfClass("Animator")
+            if animator then
+                for _, tr in ipairs(animator:GetPlayingAnimationTracks()) do
+                    if not seen[tr] then
+                        local id = tr.Animation and tr.Animation.AnimationId or ""
+                        for cmd, num in pairs(SIGNALS) do
+                            if id:find(num, 1, true) then
+                                seen[tr] = true
+                                runAngel("angels", cmd, nil)
+                            end
+                        end
+                    end
+                end
+            end
+            task.wait(0.1)
+        end
+    end)
+end
+
+    ----------------------------------------------------------
+    -- silent version for the boss: "cry angel1 <cmd>" in the Cmd bar
+    ----------------------------------------------------------
+    local oldHandlerAngel = v1283
+    v1283 = function(cmd, rest)
+if (isAngel1 or isAngel2) and cmd == "aidle" then
+    angelIdle(isAngel1 and ANGEL_CFG[ANGEL1] or ANGEL_CFG[ANGEL2])
+    return true
+end
+        if isBoss and (cmd == "angel1" or cmd == "angel2" or cmd == "angels") then
+            rest = tostring(rest or ""):match("^%s*(.-)%s*$")
+            if rest ~= "" then
+                runAngel(cmd, rest, nil)
+                relaySend(cmd .. " " .. rest)
+                signalSend(rest)
+                v128("sent to " .. cmd .. ": " .. rest)
+            else
+                v128("usage: " .. cmd .. " <command>")
+            end
+            return true
+        end
+        return oldHandlerAngel and oldHandlerAngel(cmd, rest)
+    end
+end
+
+--------------------------------------------------------------
+-- cry dance | angels dance | angel1 dance | angel2 dance
+-- picks a random emote id each time; "stop" (or any new jr / idle) ends it,
+-- and angels go back to the default emote they got from "angels idle"
+--------------------------------------------------------------
+do
+    local DANCE_IDS = {
+        "104278650550369",
+        "126497397360168",
+        "125783279336153",
+        "104539498095025",
+        "89598007624288",
+        "115570121493367",
+        "109632481885442",
+        "82922583245072",
+        "88522952970107",
+    }
+    local lastDance = nil
+    local internal = false
+
+    local function pickDance()
+        local id
+        repeat
+            id = DANCE_IDS[math.random(1, #DANCE_IDS)]
+        until id ~= lastDance or #DANCE_IDS == 1
+        lastDance = id
+        return id
+    end
+
+    local oldDance = v1283
+    v1283 = function(cmd, rest)
+        if cmd == "dance" then
+            local id = pickDance()
+            internal = true
+            v1301("cry jr " .. id, nil)
+            internal = false
+            devirt_locals_1.dancing = true
+            return true
+        end
+        if cmd == "jr" and not internal then
+            devirt_locals_1.dancing = false -- idle / manual emote replaces the dance
+        end
+        if cmd == "stopall" and devirt_locals_1.dancing then
+            devirt_locals_1.dancing = false
+            internal = true
+            if devirt_locals_1.angelDefaultEmote then
+                v1301("cry jr " .. devirt_locals_1.angelDefaultEmote, nil) -- angels: back to their default
+            else
+                v1301("cry jr off", nil)
+            end
+            internal = false
+        end
+        return oldDance and oldDance(cmd, rest)
+    end
+end
+
+-- Roblox default R15 emotes: cheer = stop, laugh = reset (no wave for idle)
+
+print("[cry] fully loaded")
+v128("Loaded. Type /cry cmds", 4)
+
+JD_NOTIFY(function(title, message, duration, kind)
+    local parent = if gethui then gethui() else game:GetService("CoreGui")
+    local TS = game:GetService("TweenService")
+    local gui = parent:FindFirstChild("JnkieTerminalNotifications") or Instance.new("ScreenGui")
+    gui.Name, gui.ResetOnSpawn, gui.DisplayOrder, gui.Parent = "JnkieTerminalNotifications", false, 120, parent
+    local holder = gui:FindFirstChild("Holder") or Instance.new("Frame")
+    holder.Name, holder.BackgroundTransparency = "Holder", 1
+    holder.AnchorPoint, holder.Position = Vector2.new(0, 1), UDim2.new(0, 16, 1, -16)
+    holder.Size = UDim2.new(0, math.min(320, math.max(180, (workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.X or 360) - 24)), 1, -32)
+    holder.Parent = gui
+    if not holder:FindFirstChildOfClass("UIListLayout") then
+        local list = Instance.new("UIListLayout", holder)
+        list.VerticalAlignment, list.Padding = Enum.VerticalAlignment.Bottom, UDim.new(0, 8)
+    end
+    local color = ({Info=Color3.fromRGB(100,160,255), Success=Color3.fromRGB(70,210,110), Warning=Color3.fromRGB(255,190,60), Error=Color3.fromRGB(255,80,90)})[kind] or Color3.fromRGB(100,160,255)
+    local body = tostring(message or ""):sub(1,400)
+    local height = math.clamp(game:GetService("TextService"):GetTextSize(body, 13, Enum.Font.Code, Vector2.new(holder.Size.X.Offset - 40, 1000)).Y + 48, 72, 190)
+    local n = Instance.new("Frame", holder)
+    n.Size, n.BackgroundColor3, n.BorderSizePixel = UDim2.new(1,0,0,height), Color3.fromRGB(10, 12, 14), 0
+    n.BackgroundTransparency, n.ClipsDescendants = 1, true
+    Instance.new("UICorner", n).CornerRadius = UDim.new(0,5)
+    local stroke = Instance.new("UIStroke", n)
+    stroke.Color, stroke.Transparency = color, 0.55
+    local accent = Instance.new("Frame", n)
+    accent.Size, accent.BackgroundColor3, accent.BorderSizePixel = UDim2.new(0,4,1,0), color, 0
+    local heading = Instance.new("TextLabel", n)
+    heading.BackgroundTransparency, heading.Position, heading.Size = 1, UDim2.new(0,16,0,9), UDim2.new(1,-28,0,21)
+    heading.Font, heading.TextSize, heading.TextColor3 = Enum.Font.Code, 14, Color3.fromRGB(235, 242, 238)
+    heading.Text, heading.TextXAlignment, heading.TextTruncate = tostring(title or "Notification"):sub(1,80), Enum.TextXAlignment.Left, Enum.TextTruncate.AtEnd
+    local detail = Instance.new("TextLabel", n)
+    detail.BackgroundTransparency, detail.Position, detail.Size = 1, UDim2.new(0,16,0,33), UDim2.new(1,-28,0,height-40)
+    detail.Font, detail.TextSize, detail.TextColor3 = Enum.Font.Code, 13, Color3.fromRGB(155, 172, 162)
+    detail.Text, detail.TextWrapped = body, true
+    detail.TextXAlignment, detail.TextYAlignment = Enum.TextXAlignment.Left, Enum.TextYAlignment.Top
+    duration = math.clamp(tonumber(duration) or 5, 2, 15)
+    TS:Create(n, TweenInfo.new(0.2), {BackgroundTransparency=0}):Play()
+    task.delay(duration, function()
+        if not n.Parent then return end
+        TS:Create(n, TweenInfo.new(0.2), {BackgroundTransparency=1}):Play()
+        task.wait(0.22)
+        n:Destroy()
+    end)
+end)
