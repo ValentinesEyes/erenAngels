@@ -1580,6 +1580,234 @@ devirt_locals_1.v1225 = function()
     end)
 end
 
+-- ===================== True Immunity (hooked into cry's immune system) =====================
+do
+    local LP = v127
+    local Players = v103
+    local RunService = v108
+    local ReplicatedStorage = v105
+
+    local ImmunePlayers, ImmuneForceFields, ImmuneHealthConns, ImmuneStateConns = {}, {}, {}, {}
+    local PendingUnimmune, OriginalHRPSize = {}, {}
+
+    local function IsImmune(plr)
+        return plr ~= nil and ImmunePlayers[plr.Name] ~= nil
+    end
+
+    local function ClearImmuneHealth(plr)
+        if ImmuneHealthConns[plr] then
+            ImmuneHealthConns[plr]:Disconnect()
+            ImmuneHealthConns[plr] = nil
+        end
+        if ImmuneStateConns[plr] then
+            ImmuneStateConns[plr]:Disconnect()
+            ImmuneStateConns[plr] = nil
+        end
+    end
+
+    local function setParts(char, solid)
+        for _, p in ipairs(char:GetDescendants()) do
+            if p:IsA("BasePart") then
+                p.CanCollide = solid
+                p.CanQuery = solid
+                p.CanTouch = solid
+            end
+        end
+    end
+
+    local function ApplyTrueImmunity(plr)
+        local char = plr.Character
+        if not char then return end
+        if not (ImmuneForceFields[plr] and ImmuneForceFields[plr].Parent == char) then
+            if ImmuneForceFields[plr] then pcall(function() ImmuneForceFields[plr]:Destroy() end) end
+            local ff = Instance.new("ForceField")
+            ff.Name = "ImmuneFF_" .. plr.Name
+            ff.Visible = false
+            ff.Parent = char
+            ImmuneForceFields[plr] = ff
+        end
+        if not ImmuneHealthConns[plr] then
+            local hum = char:FindFirstChildOfClass("Humanoid")
+            if hum then
+                ImmuneHealthConns[plr] = hum.HealthChanged:Connect(function(h)
+                    if h < hum.MaxHealth then hum.Health = hum.MaxHealth end
+                end)
+                if hum.Health < hum.MaxHealth then hum.Health = hum.MaxHealth end
+                ImmuneStateConns[plr] = hum.StateChanged:Connect(function()
+                    if IsImmune(plr) then setParts(char, false) end
+                end)
+            end
+        end
+        setParts(char, false)
+    end
+
+    local function QueueUnimmune(plr)
+        PendingUnimmune[plr] = true
+        ImmunePlayers[plr.Name] = nil
+        if ImmuneForceFields[plr] then
+            pcall(function() ImmuneForceFields[plr]:Destroy() end)
+            ImmuneForceFields[plr] = nil
+        end
+        ClearImmuneHealth(plr)
+    end
+
+    local function FinishUnimmune(plr)
+        PendingUnimmune[plr] = nil
+        if plr.Character then setParts(plr.Character, true) end
+    end
+
+    local function CacheOriginalSize(plr, char)
+        if OriginalHRPSize[plr] then return end
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        if hrp then OriginalHRPSize[plr] = hrp.Size end
+    end
+
+    local function hookImmunePlayer(plr)
+        if plr == LP then return end
+        plr.CharacterAdded:Connect(function(char)
+            task.wait(0.6)
+            CacheOriginalSize(plr, char)
+            if IsImmune(plr) then ApplyTrueImmunity(plr) end
+        end)
+        if plr.Character then
+            CacheOriginalSize(plr, plr.Character)
+            if IsImmune(plr) then ApplyTrueImmunity(plr) end
+        end
+    end
+
+    for _, plr in ipairs(Players:GetPlayers()) do hookImmunePlayer(plr) end
+    Players.PlayerAdded:Connect(function(plr)
+        hookImmunePlayer(plr)
+        if ImmunePlayers[plr.Name] then
+            task.defer(function()
+                task.wait(0.5)
+                if plr.Parent and ImmunePlayers[plr.Name] then ApplyTrueImmunity(plr) end
+            end)
+        end
+    end)
+    Players.PlayerRemoving:Connect(function(plr)
+        ClearImmuneHealth(plr)
+        ImmuneForceFields[plr] = nil
+        PendingUnimmune[plr] = nil
+        OriginalHRPSize[plr] = nil
+    end)
+
+    -- cry calls this from immune / unimmune / auto-immune
+    devirt_locals_1.trueImmune = function(plr, state)
+        if typeof(plr) ~= "Instance" or not plr:IsA("Player") or plr == LP then return end
+        if state then
+            ImmunePlayers[plr.Name] = true
+            PendingUnimmune[plr] = nil
+            ApplyTrueImmunity(plr)
+        else
+            QueueUnimmune(plr)
+        end
+    end
+
+    local function CheckInstance(inst)
+        if not inst then return false end
+        if inst == LP then return true end
+        if inst:IsA("Player") then return IsImmune(inst) end
+        local model = inst:IsA("Model") and inst or inst:FindFirstAncestorOfClass("Model")
+        if model then
+            local plr = Players:GetPlayerFromCharacter(model)
+            if plr then return IsImmune(plr) end
+        end
+        return false
+    end
+
+    -- keeps immune players non-collidable/non-queryable (jumps, respawns)
+    RunService.Heartbeat:Connect(function()
+        for name in pairs(ImmunePlayers) do
+            local plr = Players:FindFirstChild(name)
+            if plr and plr.Character then
+                for _, p in ipairs(plr.Character:GetDescendants()) do
+                    if p:IsA("BasePart") and (p.CanCollide or p.CanQuery or p.CanTouch) then
+                        p.CanCollide = false
+                        p.CanQuery = false
+                        p.CanTouch = false
+                    end
+                end
+            end
+        end
+    end)
+
+    -- extra remote filter: blocks remotes aimed at an immune player's character parts or name
+    task.spawn(function()
+        if not (hookmetamethod and getnamecallmethod and setnamecallmethod) then return end
+        local Old
+        local function wrapper(self, ...)
+            local method = getnamecallmethod()
+            if method == "FireServer" or method == "InvokeServer" then
+                local n = select("#", ...)
+                local args = { ... }
+                local block = false
+                for i = 1, n do
+                    local arg = args[i]
+                    if typeof(arg) == "Instance" then
+                        local model = arg:IsA("Model") and arg or arg:FindFirstAncestorOfClass("Model")
+                        local hitPlr = model and Players:GetPlayerFromCharacter(model)
+                        if hitPlr and IsImmune(hitPlr) then
+                            block = true
+                        end
+                    elseif type(arg) == "string" then
+                        local low = string.lower(arg)
+                        for key in pairs(ImmunePlayers) do
+                            if string.lower(key) == low then
+                                block = true
+                            end
+                        end
+                    end
+                    if block then
+                        break
+                    end
+                end
+                -- IsA / FindFirstAncestorOfClass above overwrite the namecall method:
+                -- put it back, or the original call runs as the wrong method and the remote never fires
+                setnamecallmethod(method)
+                if block then return nil end
+            end
+            return Old(self, ...)
+        end
+        Old = hookmetamethod(game, "__namecall", newcclosure and newcclosure(wrapper) or wrapper)
+    end)
+
+    -- game's own client hitbox skips immune players
+    task.spawn(function()
+        local ok, M = pcall(function()
+            return require(ReplicatedStorage:WaitForChild("MeleeHitbox", 15))
+        end)
+        if not ok or type(M) ~= "table" or type(M.TouchedHitbox) ~= "function" then return end
+        local old = M.TouchedHitbox
+        M.TouchedHitbox = function(origin, size, hitCallback, a4, filterCallback, ...)
+            local function hooked(hit, ...)
+                if CheckInstance(hit) then return end
+                return hitCallback(hit, ...)
+            end
+            return old(origin, size, hooked, a4, filterCallback, ...)
+        end
+    end)
+
+    -- finishes unimmune once you're more than 8 studs away, and re-applies to immunes
+    task.spawn(function()
+        while v143 do
+            local myHrp = v885 and v885()
+            local myPos = myHrp and myHrp.Position
+            for _, plr in ipairs(Players:GetPlayers()) do
+                if plr ~= LP and PendingUnimmune[plr] then
+                    local hrp = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+                    if hrp and (not myPos or (hrp.Position - myPos).Magnitude > 8) then
+                        FinishUnimmune(plr)
+                    end
+                elseif plr ~= LP and IsImmune(plr) and plr.Character then
+                    ApplyTrueImmunity(plr)
+                end
+            end
+            task.wait(0.5)
+        end
+    end)
+end
+
 devirt_locals_1.v1236 = function(a54)
     if not v143 or type(a54) ~= "table" then
         return
@@ -1661,6 +1889,7 @@ devirt_locals_1.v1236 = function(a54)
     elseif cmdType == "immune" then
         if typeof(a54.target) == "Instance" then
             v247[a54.target] = true
+            devirt_locals_1.trueImmune(a54.target, true)
             if not table.find(v197, a54.target) then
                 table.insert(v197, a54.target)
             end
@@ -1668,6 +1897,7 @@ devirt_locals_1.v1236 = function(a54)
     elseif cmdType == "unimmune" then
         if typeof(a54.target) == "Instance" then
             v247[a54.target] = nil
+            devirt_locals_1.trueImmune(a54.target, false)
             local idx = table.find(v197, a54.target)
             if idx then
                 table.remove(v197, idx)
@@ -1762,6 +1992,7 @@ do
     local function autoImmune(plr)
         if plr and plr ~= v127 and devirt_locals_1.v1285[plr.Name:lower()] then
             v247[plr] = true
+            devirt_locals_1.trueImmune(plr, true)
             if not table.find(v197, plr) then
                 table.insert(v197, plr)
             end
@@ -1841,6 +2072,15 @@ local function v1301(a56, a57)
         end
     end
 
+    if cmd == "spiral" or cmd == "voikillspiral" then
+        local rr = tonumber(rest:match("^r%s+(%S+)$"))
+        if rr then
+            v163.range = rr
+            v128("spiral range: " .. rr)
+            return
+        end
+    end
+
     -- noclip auto ON for every command except bring (which turns it off at the drop) and the noclip toggle itself
     if cmd ~= "bring" and cmd ~= "noclip" then
         v188 = true
@@ -1888,6 +2128,14 @@ local function v1301(a56, a57)
             end
         end)
     elseif cmd == "idle" or cmd == "stop" or cmd == "reset" then
+        if cmd == "idle" or cmd == "stop" then
+            if not devirt_locals_1.keepSi and devirt_locals_1.siStop then
+                devirt_locals_1.siStop()
+            end
+            if not devirt_locals_1.keepBp and devirt_locals_1.bpOff then
+                devirt_locals_1.bpOff()
+            end
+        end
         v1282({ type = cmd })
         if cmd == "stop" and v1283 then
             v1283("stopall", "")
@@ -1917,6 +2165,10 @@ local function v1301(a56, a57)
             task.spawn(function()
                 v1282({ type = mapped, target = target })
             end)
+            -- typed by you (not from someone else's chat): angels immune / unimmune the same player
+            if (mapped == "immune" or mapped == "unimmune") and not sender and devirt_locals_1.angelBroadcast then
+                devirt_locals_1.angelBroadcast(mapped, target)
+            end
         end
     elseif cmd == "avoid" then
         if rest == "off" then
@@ -2037,6 +2289,10 @@ local CT_CMDS_TEXT = table.concat({
     ctCmd("j on") .. " / " .. ctCmd("j off") .. " - Jerk off.",
     ctCmd("j on [player] [front/back]") .. " - Jerks off on player",
     ctCmd("jd [n]") .. " - how far you stay from target.",
+    ctCmd("bp") .. " - preset: block, hitbox 155, spiral r14 s25, predict, tpwalk. " .. ctCmd("idle") .. " / " .. ctCmd("stop") .. " / " .. ctCmd("bp off") .. " turn it off.",
+    ctCmd("si") .. " / " .. ctCmd("si r [n]") .. " / " .. ctCmd("si off") .. " - smart idle: wander around the boss (angels si).",
+    ctCmd("sip on/off") .. " - smart idle protection: angels react when hit (off = plain smart idle).",
+    ctCmd("spiral r [n]") .. " - spiral range.",
     ctCmd("dance") .. " - random dance emote. " .. ctCmd("stop") .. " ends it. Angels: " .. ctCmd("angels dance") .. " / " .. ctCmd("angel1 dance") .. " / " .. ctCmd("angel2 dance"),
     ctCmd("jr [emote id]") .. " - play a custom emote. " .. ctCmd("jr off") .. " stops it, " .. ctCmd("jr speed [n]") .. " changes speed.",
     "",
@@ -4112,15 +4368,23 @@ local SAVE_FILE = "CryEmote.txt"
 
     local function resolveId(id)
         local result = "rbxassetid://" .. id
-        pcall(function()
-            for _, obj in ipairs(game:GetObjects(result)) do
-                local a = obj:IsA("Animation") and obj or obj:FindFirstChildWhichIsA("Animation", true)
-                if a and a.AnimationId ~= "" then
-                    result = a.AnimationId
-                    break
+        local done = false
+        task.spawn(function()
+            pcall(function()
+                for _, obj in ipairs(game:GetObjects(result)) do
+                    local a = obj:IsA("Animation") and obj or obj:FindFirstChildWhichIsA("Animation", true)
+                    if a and a.AnimationId ~= "" then
+                        result = a.AnimationId
+                        break
+                    end
                 end
-            end
+            end)
+            done = true
         end)
+        local t0 = tick()
+        while not done and (tick() - t0) < 2 do
+            task.wait(0.05)
+        end
         return result
     end
 
@@ -4293,14 +4557,6 @@ local J = { on = false, track = nil, animator = nil, followName = nil, followPlr
             return
         end
 
-    devirt_locals_1.jSnap = function()
-        if not (J.on and J.followName) then
-            return false
-        end
-        snapJ()
-        return true
-    end
-
         local plr = J.followPlr
         if not plr or not plr.Parent then
             plr = v250(J.followName)
@@ -4319,6 +4575,14 @@ local J = { on = false, track = nil, animator = nil, followName = nil, followPlr
             end
             myHrp.AssemblyLinearVelocity = Vector3.zero
         end
+    end
+
+    devirt_locals_1.jSnap = function()
+        if not (J.on and J.followName) then
+            return false
+        end
+        snapJ()
+        return true
     end
 
     v248(v108.Heartbeat:Connect(function()
@@ -4487,6 +4751,51 @@ do
         return plr
     end
 
+    -- smoothed view of the target. Other players' positions arrive in steps (~20/s), so following the
+    -- raw position (and a velocity taken from raw deltas) shakes. This filters both and uses yaw only,
+    -- so the target's tilt / ragdoll / emote spin can't swing you around.
+    local SM = { hrp = nil, pos = nil, look = nil, vel = Vector3.zero, t = 0 }
+
+    local function smoothTarget(tHrp, snap)
+        local now = tick()
+        local dt = now - SM.t
+        SM.t = now
+        local p = tHrp.Position
+        local lv = tHrp.CFrame.LookVector
+        local flat = Vector3.new(lv.X, 0, lv.Z)
+        if flat.Magnitude > 0.1 then
+            flat = flat.Unit
+        else
+            flat = SM.look or Vector3.new(0, 0, -1)
+        end
+        if SM.hrp ~= tHrp or not SM.pos or snap or dt > 0.25 or (p - SM.pos).Magnitude > 40 then
+            if SM.hrp ~= tHrp then
+                SM.vel = Vector3.zero
+            end
+            SM.hrp, SM.pos, SM.look = tHrp, p, flat
+            return
+        end
+        dt = math.max(dt, 1 / 240)
+        local np = SM.pos:Lerp(p, 1 - math.exp(-dt * 25))
+        SM.vel = SM.vel:Lerp((np - SM.pos) / dt, 1 - math.exp(-dt * 8))
+        SM.pos = np
+        local nl = SM.look:Lerp(flat, 1 - math.exp(-dt * 20))
+        if nl.Magnitude > 0.05 then
+            SM.look = nl.Unit
+        end
+    end
+
+    local function followLead()
+        if not v189 then
+            return Vector3.zero
+        end
+        local fv = Vector3.new(SM.vel.X, 0, SM.vel.Z)
+        if fv.Magnitude > v388 then
+            fv = fv.Unit * v388
+        end
+        return fv * v190
+    end
+
     local function followCFrame(tHrp)
         local x, z = 0, 0
         if FOLLOW.side == "front" then
@@ -4497,17 +4806,20 @@ do
         else
             z = FOLLOW.fbDist - FOLLOW.sideZ
         end
-        local pred = devirt_locals_1.predOff(tHrp)
-        local pos = (tHrp.CFrame * CFrame.new(x, 0, z)).Position + Vector3.new(0, FOLLOW.height, 0) + pred
+        local base = SM.pos or tHrp.Position
+        local look = SM.look or Vector3.new(0, 0, -1)
+        local lead = followLead()
+        local basis = CFrame.lookAt(base, base + look)
+        local pos = (basis * CFrame.new(x, 0, z)).Position + Vector3.new(0, FOLLOW.height, 0) + lead
         if FOLLOW.side == "side" then
             -- shoulder to shoulder: face the same way the target faces
-            return CFrame.lookAt(pos, pos + tHrp.CFrame.LookVector)
+            return CFrame.lookAt(pos, pos + look)
         end
-        local look = Vector3.new(tHrp.Position.X + pred.X, pos.Y, tHrp.Position.Z + pred.Z)
-        if (look - pos).Magnitude < 0.01 then
+        local face = Vector3.new(base.X + lead.X, pos.Y, base.Z + lead.Z)
+        if (face - pos).Magnitude < 0.01 then
             return CFrame.new(pos)
         end
-        return CFrame.lookAt(pos, look)
+        return CFrame.lookAt(pos, face)
     end
 
     local function snapFollow()
@@ -4516,6 +4828,7 @@ do
         local tHrp = tChar and tChar:FindFirstChild("HumanoidRootPart")
         local myHrp = v885()
         if tHrp and myHrp then
+            smoothTarget(tHrp, true)
             myHrp.CFrame = followCFrame(tHrp)
             myHrp.AssemblyLinearVelocity = Vector3.zero
         end
@@ -4530,6 +4843,7 @@ do
     end
 
     local function stopFollow()
+        SM.hrp = nil
         FOLLOW.gen = FOLLOW.gen + 1
         FOLLOW.plr = nil
         FOLLOW.name = nil
@@ -4646,6 +4960,7 @@ do
         local tHrp = tChar and tChar:FindFirstChild("HumanoidRootPart")
         local myHrp = v885()
         if tHrp and myHrp then
+            smoothTarget(tHrp, false)
             myHrp.AssemblyLinearVelocity = Vector3.zero
             myHrp.CFrame = followCFrame(tHrp)
         end
@@ -4957,6 +5272,9 @@ do
         if d.jSnap and d.jSnap() then
             return true
         end
+        if d.siSnap and d.siSnap() then
+            return true
+        end
         return false
     end
 
@@ -4993,7 +5311,7 @@ do
 
     -- shared secret channel: use the SAME long random string on every account,
     -- and don't share it with anyone
-    local RELAY_TOPIC = "Zr5Nw8Lq-3HdVt64mXcKe9PyBs2"
+    local RELAY_TOPIC = "k8Qx2mVz-7TpLw93nRfYb4HdJc6"
     local RELAY_ON = true
 
     local me = v127.Name:lower()
@@ -5088,8 +5406,23 @@ local SIGNALS = { stop = "507770677", reset = "507770818" } -- idle wave removed
         local first = rest:match("^(%S+)")
         local isAction = first and ANGEL_ACTIONS[first]
             and not (first == "spiral" and rest:match("^spiral%s+s%s+%S+$"))
+        local hitName, hitId = rest:match("^hit%s+(%S+)%s+(%S+)$")
+        if hitName then
+            task.spawn(devirt_locals_1.siHit, hitName, hitId) -- the other angel got hit
+            return
+        end
+        if rest == "sip" or rest:match("^sip%s") then
+            devirt_locals_1.sipCommand(rest:match("^sip%s*(.*)$") or "")
+            return
+        end
+        if rest == "si" or rest:match("^si%s") then
+            devirt_locals_1.siCommand(rest:match("^si%s*(.*)$") or "", cfg)
+            return
+        end
         if isAction then
+            devirt_locals_1.keepBp = true -- presets (bp) survive the internal stop
             v1301("cry stop", nil) -- kill whatever cry was doing first
+            devirt_locals_1.keepBp = false
         end
         if rest == "idle" then
             angelIdle(cfg)
@@ -5116,14 +5449,52 @@ local SIGNALS = { stop = "507770677", reset = "507770818" } -- idle wave removed
     end
     v248(v103.PlayerAdded:Connect(hookBoss))
 
+    -- new chat system: also listen to the boss through TextChatService (Player.Chatted misses some setups)
+    pcall(function()
+        local TCS = game:GetService("TextChatService")
+        v248(TCS.MessageReceived:Connect(function(m)
+            local src = m.TextSource
+            if not (src and src.UserId) then
+                return
+            end
+            local plr = v103:GetPlayerByUserId(src.UserId)
+            if plr and plr ~= v127 and plr.Name:lower() == BOSS then
+                local prefix, rest = parseAngel(m.Text)
+                if prefix then
+                    task.spawn(runAngel, prefix, rest, plr) -- same command from both listeners is ignored for 4s
+                end
+            end
+        end))
+    end)
+
     ----------------------------------------------------------
     -- relay path (ntfy.sh, no chat needed)
     ----------------------------------------------------------
     local httpReq = request or http_request or (syn and syn.request) or (fluxus and fluxus.request)
-local okGet = pcall(function()
-    return game:HttpGet("https://ntfy.sh/" .. RELAY_TOPIC .. "/json?poll=1&since=all")
-end)
-v128("relay: send=" .. tostring(httpReq ~= nil) .. " ws=" .. tostring(WebSocket ~= nil) .. " httpget=" .. tostring(okGet), 10)
+    v128("relay: send=" .. tostring(httpReq ~= nil) .. " ws=" .. tostring(WebSocket ~= nil), 6)
+
+    -- GET that can never freeze the script: prefers the executor's request(), falls back to HttpGet
+    local function relayGet(url)
+        if httpReq then
+            local ok, res = pcall(httpReq, { Url = url, Method = "GET" })
+            if ok and type(res) == "table" then
+                local code = res.StatusCode
+                if code == 429 then
+                    return nil, 429
+                end
+                if type(res.Body) == "string" and (code == nil or code == 200) then
+                    return res.Body, 200
+                end
+            end
+        end
+        local ok, body = pcall(function()
+            return game:HttpGet(url)
+        end)
+        if ok and type(body) == "string" then
+            return body, 200
+        end
+        return nil, nil
+    end
 
     local function relaySend(text)
         if not RELAY_ON or not httpReq then
@@ -5165,6 +5536,21 @@ v128("relay: send=" .. tostring(httpReq ~= nil) .. " ws=" .. tostring(WebSocket 
         end
     end
 
+    -- boss: "cry immune <name>" / "cry unimmune <name>" typed by you also goes to both angels
+    if isBoss then
+        devirt_locals_1.angelBroadcast = function(kind, plr)
+            if typeof(plr) ~= "Instance" or not plr:IsA("Player") then
+                return
+            end
+            local n = plr.Name:lower()
+            if n == BOSS or n == ANGEL1 or n == ANGEL2 then
+                return
+            end
+            relaySend("angels " .. kind .. " " .. n)
+            v128("angels " .. kind .. " " .. n, 2)
+        end
+    end
+
     -- boss: his own chat is also sent through the relay
     if isBoss then
         v248(v127.Chatted:Connect(function(msg)
@@ -5183,10 +5569,12 @@ v128("relay: send=" .. tostring(httpReq ~= nil) .. " ws=" .. tostring(WebSocket 
         local BLOCKED = { give = true, ungive = true, ["break"] = true, leave = true, rejoin = true, rj = true }
         local lastId = nil
         local wsAlive = false
+        local seenIds = {}
+        local lastActivity = tick()
 
         local function onRelayText(text)
             local prefix, rest = parseAngel(text)
-	v128("relay got: " .. tostring(text), 4)
+            v128("relay got: " .. tostring(text), 4)
             if not prefix then
                 return
             end
@@ -5194,7 +5582,13 @@ v128("relay: send=" .. tostring(httpReq ~= nil) .. " ws=" .. tostring(WebSocket 
             if first and BLOCKED[first] then
                 return -- never allowed over the relay
             end
-            runAngel(prefix, rest, nil)
+            -- every command gets its own thread: one that yields or errors can never stall the listener
+            task.spawn(function()
+                local ok, err = pcall(runAngel, prefix, rest, nil)
+                if not ok then
+                    v128("angel error: " .. tostring(err), 6)
+                end
+            end)
         end
 
         local function onJson(raw)
@@ -5202,66 +5596,148 @@ v128("relay: send=" .. tostring(httpReq ~= nil) .. " ws=" .. tostring(WebSocket 
                 return HS:JSONDecode(raw)
             end)
             if ok and type(d) == "table" and d.event == "message" and type(d.message) == "string" then
-                lastId = d.id or lastId
+                if d.id then
+                    if seenIds[d.id] then
+                        return -- same message from the websocket AND the poll
+                    end
+                    seenIds[d.id] = true
+                    lastId = d.id
+                end
+                lastActivity = tick()
                 onRelayText(d.message)
             end
         end
 
-        -- 1) websocket (instant) if the executor has it
+        -- 1) websocket (instant) if the executor has it. Connecting can hang, so it gets its own thread,
+        --    and polling below stays on either way (a websocket that never delivers can't deafen the angel)
         if WebSocket and WebSocket.connect then
-            local ok, ws = pcall(function()
-                return WebSocket.connect("wss://ntfy.sh/" .. RELAY_TOPIC .. "/ws")
-            end)
-            if ok and ws then
-                wsAlive = true
-                pcall(function()
-                    ws.OnMessage:Connect(onJson)
+            task.spawn(function()
+                local ok, ws = pcall(function()
+                    return WebSocket.connect("wss://ntfy.sh/" .. RELAY_TOPIC .. "/ws")
                 end)
-                pcall(function()
-                    ws.OnClose:Connect(function()
-                        wsAlive = false
+                if ok and ws then
+                    wsAlive = true
+                    pcall(function()
+                        ws.OnMessage:Connect(onJson)
                     end)
-                end)
-            end
+                    pcall(function()
+                        ws.OnClose:Connect(function()
+                            wsAlive = false
+                        end)
+                    end)
+                end
+            end)
         end
 
-        -- 2) polling fallback (also takes over if the websocket closes)
-        local since = tostring(os.time())
+        -- 2) polling (always on). ntfy.sh allows about 1 request / 5s long term, so it slows down when idle
+        -- NOT os.time(): a PC clock that is a bit ahead makes ntfy return nothing forever.
+        -- "latest" = start from whatever the server has, and skip that old message
+        local since = "latest"
+        local baseline = true
         task.spawn(function()
+            local busy, busyAt, fails, backoffUntil = false, 0, 0, 0
             while v143 do
-                if not wsAlive then
-                    local ok, body = pcall(function()
-                        return game:HttpGet("https://ntfy.sh/" .. RELAY_TOPIC .. "/json?poll=1&since=" .. since)
-                    end)
-                    if ok and type(body) == "string" then
-                        for line in body:gmatch("[^\r\n]+") do
-                            onJson(line)
-                        end
-                        if lastId then
-                            since = lastId
-                        end
-                    end
+                if busy and (tick() - busyAt) > 15 then
+                    busy = false -- that request hung, start a new one
                 end
-                task.wait(2)
+                if not busy and tick() >= backoffUntil then
+                    busy, busyAt = true, tick()
+                    task.spawn(function()
+                        local body, code = relayGet("https://ntfy.sh/" .. RELAY_TOPIC .. "/json?poll=1&since=" .. since)
+                        if type(body) == "string" then
+                            fails = 0
+                            if baseline then
+                                baseline = false
+                                -- remember the old messages, don't run them
+                                for line in body:gmatch("[^\r\n]+") do
+                                    local ok, d = pcall(function()
+                                        return HS:JSONDecode(line)
+                                    end)
+                                    if ok and type(d) == "table" and d.id then
+                                        seenIds[d.id] = true
+                                        lastId = d.id
+                                    end
+                                end
+                                v128("relay connected", 3)
+                            else
+                                for line in body:gmatch("[^\r\n]+") do
+                                    onJson(line)
+                                end
+                            end
+                            if lastId then
+                                since = lastId
+                            end
+                        elseif code == 429 then
+                            backoffUntil = tick() + 12
+                        else
+                            fails = fails + 1
+                            if fails == 6 then
+                                v128("relay: can't reach ntfy.sh (check the executor's request / HttpGet)", 6)
+                            end
+                        end
+                        busy = false
+                    end)
+                end
+                local gap = 4
+                if wsAlive then
+                    gap = 8
+                elseif (tick() - lastActivity) < 45 then
+                    gap = 2
+                end
+                task.wait(gap)
             end
         end)
     end
 
 if isAngel1 or isAngel2 then
+    -- no chat / no internet needed: the boss's own animations are the signal.
+    --  * cheer = stop, laugh = reset
+    --  * when the boss starts his "angels idle" emote (BOSS_EMOTE), the angels go idle
     local seen = setmetatable({}, { __mode = "k" })
+    local bossIdNums = { BOSS_EMOTE }
     task.spawn(function()
+        -- the emote's real animation id (same lookup "jr" does), so it can be recognised on the boss
+        pcall(function()
+            for _, obj in ipairs(game:GetObjects("rbxassetid://" .. BOSS_EMOTE)) do
+                local a = obj:IsA("Animation") and obj or obj:FindFirstChildWhichIsA("Animation", true)
+                if a and a.AnimationId ~= "" then
+                    local num = a.AnimationId:match("%d+")
+                    if num and not table.find(bossIdNums, num) then
+                        table.insert(bossIdNums, num)
+                    end
+                    break
+                end
+            end
+        end)
+    end)
+    task.spawn(function()
+        local lastBossChar, ignoreUntil = nil, tick() + 6
         while v143 do
             local boss = getBossPlayer()
-            local hum = boss and boss.Character and boss.Character:FindFirstChildOfClass("Humanoid")
+            local bchar = boss and boss.Character
+            if bchar ~= lastBossChar then
+                lastBossChar = bchar
+                ignoreUntil = tick() + 6 -- he just spawned / we just joined: his auto-resumed emote isn't a command
+            end
+            local hum = bchar and bchar:FindFirstChildOfClass("Humanoid")
             local animator = hum and hum:FindFirstChildOfClass("Animator")
             if animator then
+                local ignoring = tick() < ignoreUntil
                 for _, tr in ipairs(animator:GetPlayingAnimationTracks()) do
                     if not seen[tr] then
-                        local id = tr.Animation and tr.Animation.AnimationId or ""
-                        for cmd, num in pairs(SIGNALS) do
-                            if id:find(num, 1, true) then
-                                seen[tr] = true
-                                runAngel("angels", cmd, nil)
+                        seen[tr] = true
+                        if not ignoring then
+                            local id = tr.Animation and tr.Animation.AnimationId or ""
+                            for cmd, num in pairs(SIGNALS) do
+                                if id:find(num, 1, true) then
+                                    task.spawn(runAngel, "angels", cmd, nil)
+                                end
+                            end
+                            for _, num in ipairs(bossIdNums) do
+                                if id:find(num, 1, true) then
+                                    task.spawn(runAngel, "angels", "idle", nil)
+                                    break
+                                end
                             end
                         end
                     end
@@ -5273,10 +5749,465 @@ if isAngel1 or isAngel2 then
 end
 
     ----------------------------------------------------------
+    -- SMART IDLE: angels si | angels si r <n> | angels si off
+    -- auto block on, wander around the boss like a real person (random
+    -- waypoints, pauses, turning), void drop cycle stays, same emote as idle
+    ----------------------------------------------------------
+    local SI = {
+        on = false, gen = 0, radius = 12, speed = 9,
+        wp = nil, pauseUntil = 0, faceTo = Vector3.new(0, 0, -1),
+        look = Vector3.new(0, 0, -1), lastOff = nil,
+        reactUntil = 0, reactTarget = nil, counts = {}, seen = {}, protect = false,
+    }
+
+    local function siFlat(v)
+        return Vector3.new(v.X, 0, v.Z)
+    end
+
+    local function siNewWp()
+        local ang = math.random() * math.pi * 2
+        local d = SI.radius * (0.25 + 0.75 * math.sqrt(math.random()))
+        SI.wp = Vector3.new(math.cos(ang) * d, 0, math.sin(ang) * d)
+    end
+
+    devirt_locals_1.siStop = function()
+        if not SI.on then
+            return
+        end
+        SI.on = false
+        SI.gen = SI.gen + 1
+        devirt_locals_1.siActive = false
+        v187 = devirt_locals_1.bpActive and true or false
+        v128("smart idle off")
+    end
+
+    devirt_locals_1.siSnap = function()
+        if not SI.on or not SI.lastOff then
+            return false
+        end
+        local boss = getBossPlayer()
+        local bHrp = boss and boss.Character and boss.Character:FindFirstChild("HumanoidRootPart")
+        local myHrp = v885()
+        if not bHrp or not myHrp then
+            return false
+        end
+        local pos = bHrp.Position + SI.lastOff
+        myHrp.CFrame = CFrame.lookAt(pos, pos + SI.look)
+        myHrp.AssemblyLinearVelocity = Vector3.zero
+        return true
+    end
+
+    v248(v108.Heartbeat:Connect(function(dt)
+        if not v143 or not SI.on then
+            return
+        end
+        if (v144 ~= "idle" and v144 ~= "stop") or v944 or v149 then
+            return
+        end
+        devirt_locals_1.abPauseUntil = tick() + 0.25
+        local boss = getBossPlayer()
+        local bHrp = boss and boss.Character and boss.Character:FindFirstChild("HumanoidRootPart")
+        local myHrp = v885()
+        if not bHrp or not myHrp then
+            return
+        end
+        -- someone hit us: stand in front of them, 3 studs away, 3 to the side, looking at them
+        if SI.reactTarget and tick() < SI.reactUntil then
+            local pc = SI.reactTarget.Character
+            local pHrp = pc and pc:FindFirstChild("HumanoidRootPart")
+            if pHrp then
+                local side = (me == ANGEL1) and 3 or -3
+                local rpos = (pHrp.CFrame * CFrame.new(side, 0, -3)).Position
+                local face = Vector3.new(pHrp.Position.X, rpos.Y, pHrp.Position.Z)
+                local fl = siFlat(face - rpos)
+                if fl.Magnitude > 0.05 then
+                    myHrp.CFrame = CFrame.lookAt(rpos, face)
+                    SI.look = fl.Unit
+                    SI.faceTo = fl.Unit
+                else
+                    myHrp.CFrame = CFrame.new(rpos)
+                end
+                myHrp.AssemblyLinearVelocity = Vector3.zero
+                SI.lastOff = rpos - bHrp.Position
+                SI.wp = nil
+                return
+            end
+        end
+
+        local bpos = bHrp.Position
+        local mpos = myHrp.Position
+        local now = tick()
+        local newPos = mpos
+        local flatToBoss = siFlat(bpos - mpos)
+
+        -- too far from the boss (he ran off): catch up fast
+        if flatToBoss.Magnitude > SI.radius * 1.5 + 10 then
+            SI.wp = nil
+            SI.pauseUntil = 0
+            local step = math.min(40 * dt, flatToBoss.Magnitude)
+            newPos = mpos + flatToBoss.Unit * step
+            SI.faceTo = flatToBoss.Unit
+        elseif now >= SI.pauseUntil then
+            if not SI.wp then
+                siNewWp()
+            end
+            local goal = bpos + SI.wp
+            local dv = siFlat(goal - mpos)
+            local dist = dv.Magnitude
+            if dist < 0.7 then
+                -- arrived: stand still a moment, then turn toward the boss or a random direction
+                SI.pauseUntil = now + 0.6 + math.random() * 2.2
+                SI.wp = nil
+                if math.random() < 0.5 and flatToBoss.Magnitude > 0.1 then
+                    SI.faceTo = flatToBoss.Unit
+                else
+                    local a = math.random() * math.pi * 2
+                    SI.faceTo = Vector3.new(math.cos(a), 0, math.sin(a))
+                end
+            else
+                local step = math.min(SI.speed * dt, dist)
+                newPos = mpos + dv.Unit * step
+                SI.faceTo = dv.Unit
+            end
+        end
+
+        -- smooth turning + keep the height level with the boss
+        SI.look = SI.look:Lerp(SI.faceTo, math.clamp(dt * 7, 0, 1))
+        if SI.look.Magnitude < 0.05 then
+            SI.look = SI.faceTo
+        end
+        SI.look = SI.look.Unit
+        local y = mpos.Y + (bpos.Y - mpos.Y) * math.clamp(dt * 10, 0, 1)
+        newPos = Vector3.new(newPos.X, y, newPos.Z)
+        myHrp.CFrame = CFrame.lookAt(newPos, newPos + SI.look)
+        myHrp.AssemblyLinearVelocity = Vector3.zero
+        SI.lastOff = newPos - bpos
+    end))
+
+    local function siStart(cfg)
+        if not getBossPlayer() then
+            v128("si: boss not in server")
+            return
+        end
+        devirt_locals_1.keepSi = true
+        devirt_locals_1.keepBp = true
+        v1301("cry idle", nil)
+        v1301("cry unfollow", nil)
+        v1301("cry od off", nil)
+        v1301("cry j off", nil)
+        devirt_locals_1.keepSi = false
+        devirt_locals_1.keepBp = false
+        local emote = (cfg and cfg.emote) or devirt_locals_1.angelDefaultEmote
+        if emote then
+            v1301("cry jr " .. emote, nil)
+        end
+        SI.on = true
+        SI.gen = SI.gen + 1
+        SI.wp = nil
+        SI.pauseUntil = 0
+        SI.lastOff = nil
+        SI.counts = {}
+        SI.reactUntil = 0
+        SI.reactTarget = nil
+        SI.escGen = (SI.escGen or 0) + 1
+        devirt_locals_1.siActive = true
+        v187 = true -- auto block
+        local myGen = SI.gen
+        v128("smart idle on (radius " .. SI.radius .. ")")
+
+        -- void drop cycle: drop, wander 3-4s on the new character, drop again
+        task.spawn(function()
+            while v143 and SI.on and SI.gen == myGen do
+                local waitStart = tick()
+                local randWander = 3 + math.random()
+                -- "angels voidtime <n>" sets the smart idle drop interval too (default 3-4s)
+                local function wanderTime()
+                    return (v889 and v889 > 0) and v889 or randWander
+                end
+                while v143 and SI.on and SI.gen == myGen and (tick() - waitStart) < wanderTime() do
+                    task.wait(0.05)
+                end
+                if not v143 or not SI.on or SI.gen ~= myGen then
+                    return
+                end
+                if v144 == "idle" or v144 == "stop" then
+                    local t0 = tick()
+                    while (v944 or tick() < SI.reactUntil) and (tick() - t0) < 6 do
+                        task.wait(0.05)
+                    end
+                    if not v143 or not SI.on or SI.gen ~= myGen then
+                        return
+                    end
+                    v944 = true
+                    pcall(v886)
+                    devirt_locals_1.siSnap()
+                    v944 = false
+                end
+            end
+        end)
+    end
+
+    ----------------------------------------------------------
+    -- someone hits / breaks the block of an angel while smart idling
+    -- hits 1-3: both angels face the attacker for 1-2s, then keep idling
+    -- hit 4: angel1 height -6, angel2 height 6, bp on, both spiral the attacker
+    ----------------------------------------------------------
+    local function findByName(n)
+        for _, plr in ipairs(v103:GetPlayers()) do
+            if plr ~= v127 and plr.Name:lower() == n then
+                return plr
+            end
+        end
+        return nil
+    end
+
+    -- immune / master accounts never trigger sip, except this one (for testing)
+    local SIP_EXCEPTION = "coolman321321"
+    local function sipCanTrigger(plr)
+        local n = plr.Name:lower()
+        if n == BOSS or n == ANGEL1 or n == ANGEL2 then
+            return false
+        end
+        if n == SIP_EXCEPTION then
+            return true
+        end
+        return not v247[plr] and not v1298(plr)
+    end
+
+    devirt_locals_1.siHit = function(name, id)
+        if SI.seen[id] then
+            return
+        end
+        SI.seen[id] = true
+        if not SI.on or not SI.protect then
+            return
+        end
+        local plr = findByName(name)
+        -- only the boss and the angels themselves are never treated as attackers
+        if not plr or not sipCanTrigger(plr) then
+            return
+        end
+        local n = (SI.counts[name] or 0) + 1
+        SI.counts[name] = n
+        v128("sip: " .. name .. " hit us (" .. math.min(n, 4) .. ")", 2)
+        if n <= 3 then
+            local isNewReaction = (SI.reactTarget ~= plr) or (tick() >= SI.reactUntil)
+            SI.reactTarget = plr
+            SI.reactUntil = tick() + 1 + math.random()
+            if isNewReaction then
+                task.spawn(function()
+                    local t0 = tick()
+                    while v944 and (tick() - t0) < 5 do
+                        task.wait(0.05)
+                    end
+                    if not v143 or not SI.on then
+                        return
+                    end
+                    v944 = true
+                    pcall(v886)
+                    devirt_locals_1.siSnap()
+                    v944 = false
+                end)
+            end
+        elseif not SI.escalating then
+            SI.counts[name] = 0
+            SI.escalating = true
+            -- face him for a second first, then spiral
+            SI.reactTarget = plr
+            SI.reactUntil = tick() + 1
+            task.wait(1)
+            SI.escalating = false
+            if not SI.on or not plr.Parent then
+                return
+            end
+            devirt_locals_1.heightRestore = devirt_locals_1.heightRestore or v184
+            devirt_locals_1.voidRestore = devirt_locals_1.voidRestore or v889
+            devirt_locals_1.siStop()
+            v889 = 3 -- spiral void time
+            v1301("cry height " .. (me == ANGEL1 and "-6" or "6"), nil)
+            devirt_locals_1.bpOn()
+            v1301("cry spiral " .. name, nil)
+
+            -- attack until the target is under 2 hp (or leaves), then go back to smart idling
+            SI.escGen = (SI.escGen or 0) + 1
+            local eg = SI.escGen
+            task.spawn(function()
+                task.wait(1) -- let the spiral start
+                local wasAlive = false
+                while v143 and SI.escGen == eg do
+                    if v144 ~= "spiral" or v145 ~= plr then
+                        return -- someone gave another command, so don't take over
+                    end
+                    local gone = not plr.Parent
+                    local c = (not gone) and plr.Character
+                    local h = c and c:FindFirstChildOfClass("Humanoid")
+                    if h and h.Health > 0 then
+                        wasAlive = true
+                    end
+                    -- stop when he's almost dead (hp under 2), dead, or gone
+                    local low = (h and h.Health < 2) or (wasAlive and not h)
+                    if gone or low then
+                        v1301("cry idle", nil) -- ends spiral, bp off, height back
+                        siStart(ANGEL_CFG[me])
+                        return
+                    end
+                    task.wait(0.1)
+                end
+            end)
+        end
+    end
+
+    local function siSwinging(char)
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        local an = hum and hum:FindFirstChildOfClass("Animator")
+        if not an then
+            return false
+        end
+        for _, tr in ipairs(an:GetPlayingAnimationTracks()) do
+            local pr = tr.Priority
+            if pr ~= Enum.AnimationPriority.Core and pr ~= Enum.AnimationPriority.Idle
+                and pr ~= Enum.AnimationPriority.Movement and not tr.Looped then
+                return true
+            end
+        end
+        return false
+    end
+
+    local lastReport = 0
+    local function reportHit()
+        if not SI.on or not SI.protect or v944 or tick() - lastReport < 0.4 then
+            return
+        end
+        local myHrp = v885()
+        if not myHrp then
+            return
+        end
+        local best, bestScore = nil, nil
+        for _, plr in ipairs(v103:GetPlayers()) do
+            if plr ~= v127 and sipCanTrigger(plr) then
+                local c = plr.Character
+                local h = c and c:FindFirstChild("HumanoidRootPart")
+                if h then
+                    local d = (h.Position - myHrp.Position).Magnitude
+                    if d <= 20 then
+                        local score = d - (siSwinging(c) and 10 or 0) -- prefer whoever is mid swing
+                        if not bestScore or score < bestScore then
+                            best, bestScore = plr, score
+                        end
+                    end
+                end
+            end
+        end
+        if not best then
+            v128("sip: got hit but nobody is within 20 studs", 2)
+            return
+        end
+        lastReport = tick()
+        local lname = best.Name:lower()
+        local id = tostring(math.random(10000000, 99999999))
+        task.spawn(devirt_locals_1.siHit, lname, id)
+        relaySend("angels hit " .. lname .. " " .. id) -- tells the other angel
+    end
+
+    if isAngel1 or isAngel2 then
+        local function hookChar(char)
+            local hum = char:WaitForChild("Humanoid", 5)
+            if not hum then
+                return
+            end
+            local last = hum.Health
+            hum.HealthChanged:Connect(function(h)
+                if h > 0 and h < last - 0.01 and not v944 then
+                    reportHit() -- took damage
+                end
+                last = h
+            end)
+
+            -- block break = a short slowness (WalkSpeed drops for a moment), no damage: counts as 1 hit
+            task.spawn(function()
+                task.wait(2) -- let the new character settle first
+                local base = hum.WalkSpeed
+                local slowed = false
+                hum:GetPropertyChangedSignal("WalkSpeed"):Connect(function()
+                    local ws = hum.WalkSpeed
+                    if slowed then
+                        if ws >= base * 0.1 then
+                            slowed = false
+                        end
+                    elseif ws > 0 and ws < base * 0.6 then
+                        slowed = true
+                        if not v944 then
+                            reportHit() -- block broken
+                        end
+                    elseif ws > base then
+                        base = ws
+                    end
+                end)
+            end)
+        end
+        if v127.Character then
+            task.spawn(hookChar, v127.Character)
+        end
+        v248(v127.CharacterAdded:Connect(function(char)
+            task.spawn(hookChar, char)
+        end))
+    end
+
+    -- angels sip on/off: hit reaction (face attacker, then spiral on the 4th hit) while smart idling
+    devirt_locals_1.sipCommand = function(arg)
+        arg = tostring(arg or ""):lower():match("^%s*(.-)%s*$")
+        if arg == "on" then
+            SI.protect = true
+            SI.counts = {}
+            v128("smart idle protection on")
+        elseif arg == "off" then
+            SI.protect = false
+            SI.reactUntil = 0
+            SI.reactTarget = nil
+            v128("smart idle protection off")
+        else
+            v128("smart idle protection is " .. (SI.protect and "on" or "off") .. " (use: sip on / sip off)")
+        end
+    end
+
+    devirt_locals_1.siCommand = function(arg, cfg)
+        arg = tostring(arg or ""):lower():match("^%s*(.-)%s*$")
+        if arg == "off" or arg == "stop" then
+            devirt_locals_1.siStop()
+            return
+        end
+        local rv = arg:match("^r%s+(%S+)$")
+        if rv then
+            local n = tonumber(rv)
+            if n then
+                SI.radius = math.clamp(n, 3, 80)
+                SI.wp = nil
+                v128("smart idle radius: " .. SI.radius)
+            else
+                v128("usage: si r <number>")
+            end
+            return
+        end
+        if arg == "r" then
+            v128("smart idle radius: " .. SI.radius .. " (use: si r <number>)")
+            return
+        end
+        siStart(cfg)
+    end
+
+    ----------------------------------------------------------
     -- silent version for the boss: "cry angel1 <cmd>" in the Cmd bar
     ----------------------------------------------------------
     local oldHandlerAngel = v1283
     v1283 = function(cmd, rest)
+if cmd == "si" then
+    devirt_locals_1.siCommand(rest, ANGEL_CFG[me])
+    return true
+end
+if cmd == "sip" then
+    devirt_locals_1.sipCommand(rest)
+    return true
+end
 if (isAngel1 or isAngel2) and cmd == "aidle" then
     angelIdle(isAngel1 and ANGEL_CFG[ANGEL1] or ANGEL_CFG[ANGEL2])
     return true
@@ -5350,6 +6281,78 @@ do
             internal = false
         end
         return oldDance and oldDance(cmd, rest)
+    end
+end
+
+--------------------------------------------------------------
+-- cry bp | angels bp  (battle preset)
+-- auto block on, hitbox on + size 155, spiral range 14, spiral speed 25,
+-- predict on, tpwalk on. "idle" / "stop" / "bp off" put everything back.
+--------------------------------------------------------------
+do
+    local BP = { on = false, saved = nil }
+
+    devirt_locals_1.bpOn = function()
+        if not BP.on then
+            BP.saved = {
+                block = v187, hitbox = v229, size = v186, range = v163.range,
+                speed = v163.speed, predict = v189, tpwalk = v198,
+            }
+        end
+        BP.on = true
+        devirt_locals_1.bpActive = true
+        v187 = true
+        v229 = true
+        v186 = 155
+        v163.range = 14
+        v163.speed = 25
+        v189 = true
+        v198 = true
+        v317()
+        v128("bp on")
+    end
+
+    devirt_locals_1.bpOff = function()
+        if not BP.on then
+            return
+        end
+        BP.on = false
+        devirt_locals_1.bpActive = false
+        local sv = BP.saved or {}
+        v187 = sv.block and true or false
+        v229 = sv.hitbox ~= false
+        v186 = sv.size or 100
+        v163.range = sv.range or 8
+        v163.speed = sv.speed
+        v189 = sv.predict ~= false
+        v198 = sv.tpwalk and true or false
+        if devirt_locals_1.siActive then
+            v187 = true -- smart idle keeps auto block
+        end
+        if devirt_locals_1.heightRestore then
+            v184 = devirt_locals_1.heightRestore
+            devirt_locals_1.heightRestore = nil
+        end
+        if devirt_locals_1.voidRestore then
+            v889 = devirt_locals_1.voidRestore -- voidtime back to what it was before the spiral
+            devirt_locals_1.voidRestore = nil
+        end
+        v317()
+        v128("bp off")
+    end
+
+    local oldBp = v1283
+    v1283 = function(cmd, rest)
+        if cmd == "bp" then
+            local s = tostring(rest or ""):lower():match("^%s*(.-)%s*$")
+            if s == "off" then
+                devirt_locals_1.bpOff()
+            else
+                devirt_locals_1.bpOn()
+            end
+            return true
+        end
+        return oldBp and oldBp(cmd, rest)
     end
 end
 
